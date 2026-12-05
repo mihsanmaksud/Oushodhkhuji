@@ -9,3 +9,8 @@ This repository contains **strictly static frontend mockup code** (`index.html` 
 1. Push this folder to your public GitHub repository.
 2. Import the repo in [Vercel](https://vercel.com) — no build command or framework preset required (`Other` / static HTML).
 3. Click **Deploy**.
+##**Tools and AI use**
+The mockup HTML/CSS/JS was drafted with help from Claude (Anthropic) and edited by the team.
+No outside APIs or libraries are used.
+**Licence**
+MIT. See LICENSE.
