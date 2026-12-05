@@ -1,0 +1,2846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OushodhKhuji — Rural Medicine &amp; Diagnostic Network</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;
+      background-color: #fff8f9;
+      -webkit-tap-highlight-color: transparent;
+    }
+    @keyframes fadeSlideUp {
+      0% { opacity: 0; transform: translateY(12px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .anim-up { animation: fadeSlideUp 0.36s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .anim-d1 { animation-delay: 0.05s; }
+    .anim-d2 { animation-delay: 0.11s; }
+    .anim-d3 { animation-delay: 0.17s; }
+
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .anim-float { animation: floatSoft 4s ease-in-out infinite; }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.4); }
+      70% { box-shadow: 0 0 0 11px rgba(225, 29, 72, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); }
+    }
+    .anim-pulse-ring { animation: pulseRing 2s infinite; }
+
+    @keyframes voiceWave {
+      0%, 100% { transform: scaleY(0.45); }
+      50% { transform: scaleY(1); }
+    }
+    .voice-bar { animation: voiceWave 0.65s ease-in-out infinite; }
+
+    .role-card {
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .role-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 34px -12px rgba(225, 29, 72, 0.2);
+      border-color: #fb7185;
+    }
+    .subtab-active {
+      background: linear-gradient(135deg, #e11d48 0%, #ec4899 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.25);
+    }
+    .subtab-idle { color: #881337; background: transparent; }
+    .subtab-idle:hover { background: #ffe4e9; }
+
+    .leaflet-container { font-family: 'Inter', 'Noto Sans Bengali', sans-serif; z-index: 10; }
+    .custom-pin {
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 9999px; border: 2.5px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.28);
+      font-weight: 800; color: #ffffff; font-size: 12px;
+    }
+    .user-gps-pin {
+      width: 18px; height: 18px; border-radius: 9999px;
+      background: #e11d48; border: 3px solid #ffffff;
+      box-shadow: 0 0 0 6px rgba(225, 29, 72, 0.25);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Dark Mode Theme (Deep Rose-Charcoal + Crisp White/Pink Accents) */
+    body.dark-mode {
+      background-color: #140a0f !important;
+      color: #fdf2f8 !important;
+    }
+    body.dark-mode header,
+    body.dark-mode #mobileBottomTabs {
+      background-color: rgba(29, 14, 21, 0.96) !important;
+      border-color: #4a2033 !important;
+    }
+    body.dark-mode .bg-white,
+    body.dark-mode .bg-white\/95 {
+      background-color: #211018 !important;
+      color: #fdf2f8 !important;
+    }
+    body.dark-mode .bg-rose-50,
+    body.dark-mode .bg-rose-50\/30,
+    body.dark-mode .bg-rose-50\/50,
+    body.dark-mode .bg-rose-50\/70,
+    body.dark-mode .bg-pink-50,
+    body.dark-mode .bg-pink-50\/90,
+    body.dark-mode .bg-pink-100\/80,
+    body.dark-mode .bg-slate-100 {
+      background-color: #2d1621 !important;
+    }
+    body.dark-mode .border-pink-200,
+    body.dark-mode .border-pink-200\/80,
+    body.dark-mode .border-pink-200\/90,
+    body.dark-mode .border-pink-200\/70,
+    body.dark-mode .border-pink-100,
+    body.dark-mode .border-pink-100\/80,
+    body.dark-mode .border-slate-200 {
+      border-color: #4d2236 !important;
+    }
+    body.dark-mode .divide-pink-100 > :not([hidden]) ~ :not([hidden]),
+    body.dark-mode .divide-pink-100\/80 > :not([hidden]) ~ :not([hidden]) {
+      border-color: #3d1b2b !important;
+    }
+    body.dark-mode .text-slate-900,
+    body.dark-mode .text-slate-800 {
+      color: #fdf2f8 !important;
+    }
+    body.dark-mode .text-slate-700,
+    body.dark-mode .text-slate-600 {
+      color: #f5d0e0 !important;
+    }
+    body.dark-mode .text-slate-500,
+    body.dark-mode .text-slate-400 {
+      color: #c99bb0 !important;
+    }
+    body.dark-mode .text-rose-800,
+    body.dark-mode .text-rose-900,
+    body.dark-mode .text-rose-950,
+    body.dark-mode .subtab-idle {
+      color: #fda4af !important;
+    }
+    body.dark-mode .subtab-idle:hover {
+      background-color: #3b1a29 !important;
+    }
+    body.dark-mode input,
+    body.dark-mode select {
+      background-color: #2a141e !important;
+      color: #fdf2f8 !important;
+      border-color: #5c2740 !important;
+    }
+    body.dark-mode input::placeholder {
+      color: #b08498 !important;
+    }
+    body.dark-mode .bg-emerald-50 {
+      background-color: #0d2b22 !important;
+      color: #6ee7b7 !important;
+      border-color: #16523f !important;
+    }
+    body.dark-mode .bg-amber-50 {
+      background-color: #2e200b !important;
+      color: #fcd34d !important;
+      border-color: #5c3f14 !important;
+    }
+    body.dark-mode .bg-red-50 {
+      background-color: #36121a !important;
+      color: #fda4af !important;
+      border-color: #6b2131 !important;
+    }
+    body.dark-mode .role-card:hover {
+      box-shadow: 0 18px 34px -12px rgba(244, 63, 94, 0.32) !important;
+      border-color: #fb7185 !important;
+    }
+  </style>
+</head>
+<body class="text-slate-900 min-h-screen flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- ROOT SCREEN: LANGUAGE & ROLE PICKER                                   -->
+  <!-- ===================================================================== -->
+  <div id="screen-welcome" class="min-h-screen flex flex-col justify-between px-4 sm:px-6 py-5 sm:py-9">
+    <header class="max-w-5xl w-full mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-red-600 to-pink-500 text-white flex items-center justify-center shadow-md shadow-rose-200">
+          <i data-lucide="heart-pulse" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="font-extrabold text-lg tracking-tight text-slate-900 leading-none">
+            <span data-i18n="brandName">OushodhKhuji</span>
+          </div>
+          <div data-i18n="brandTag" class="text-[11px] text-rose-700/80 font-medium mt-0.5">Rural Medicine &amp; Lab Network</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Light / Dark Mode Toggle -->
+        <button type="button" class="theme-toggle-btn p-2 rounded-full bg-white hover:bg-pink-50 border border-pink-200 text-rose-700 shadow-2xs transition" title="Toggle Light / Dark Mode" aria-label="Toggle Dark Mode">
+          <i data-lucide="moon" class="theme-icon-moon w-4 h-4"></i>
+          <i data-lucide="sun" class="theme-icon-sun w-4 h-4 hidden"></i>
+        </button>
+        <!-- Quick Top Language Toggle -->
+        <div class="inline-flex items-center bg-white border border-pink-200 rounded-full p-0.5 shadow-2xs">
+          <button type="button" data-set-lang="en" class="lang-pill px-2.5 py-1 rounded-full text-[11px] font-bold transition">EN</button>
+          <button type="button" data-set-lang="bn" class="lang-pill px-2.5 py-1 rounded-full text-[11px] font-bold transition">বাংলা</button>
+        </div>
+        <button id="welcomeCallBtn" type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-full bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition">
+          <i data-lucide="phone" class="w-3.5 h-3.5"></i>
+          <span data-i18n="callDesk">Call Desk</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="max-w-5xl w-full mx-auto my-6 sm:my-10">
+      <div class="text-center max-w-xl mx-auto mb-6 sm:mb-8 anim-up">
+        <div class="flex flex-wrap items-center justify-center gap-2 mb-3">
+          <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-700 bg-pink-100/80 px-3 py-1 rounded-full">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span data-i18n="pilotBadge">Bangladesh Nationwide • Human-Verified</span>
+          </div>
+          <button type="button" id="openLiveUsersBtn" class="inline-flex flex-wrap items-center justify-center gap-2 text-xs font-bold text-rose-800 bg-white hover:bg-pink-50 border border-pink-200 px-3.5 py-1 rounded-full shadow-2xs transition">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span class="live-users-text">142 using now</span>
+            </span>
+            <span class="text-pink-300">•</span>
+            <span class="inline-flex items-center gap-1 text-rose-600">
+              <i data-lucide="users" class="w-3.5 h-3.5"></i>
+              <span class="total-used-text">18,450+ used till now</span>
+            </span>
+          </button>
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
+          <span data-i18n="welcomeHeading1">Choose how you want to use</span>
+          <span class="text-transparent bg-clip-text bg-gradient-to-r from-red-600 to-pink-600" data-i18n="brandName">OushodhKhuji</span>
+        </h1>
+        <p data-i18n="welcomeSub" class="text-sm sm:text-base text-slate-600 mt-2">
+          Select your language and role below to open a clean, focused workspace.
+        </p>
+
+        <!-- Prominent Opening Language & Bangladesh Location Selectors -->
+        <div class="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+          <div class="inline-flex items-center gap-1.5 bg-white border border-pink-200 rounded-2xl p-1.5 shadow-2xs">
+            <i data-lucide="globe" class="w-3.5 h-3.5 text-rose-500 ml-2"></i>
+            <span data-i18n="chooseLangLabel" class="text-xs font-semibold text-slate-500">Language:</span>
+            <button type="button" data-set-lang="en" class="lang-btn-big px-3.5 py-1.5 rounded-xl text-xs font-bold transition">English</button>
+            <button type="button" data-set-lang="bn" class="lang-btn-big px-3.5 py-1.5 rounded-xl text-xs font-bold transition">বাংলা</button>
+          </div>
+          <button type="button" class="open-loc-modal inline-flex items-center gap-2 bg-white hover:bg-pink-50 border border-pink-200 rounded-2xl px-4 py-2.5 shadow-2xs text-xs font-bold text-rose-800 transition">
+            <i data-lucide="map-pin" class="w-4 h-4 text-rose-600"></i>
+            <span class="active-loc-label">Savar, Dhaka</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-rose-400"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3 Clean Role Cards with Friendly People Vectors -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+        <!-- Customer -->
+        <button type="button" data-enter-role="customer" class="role-card anim-up anim-d1 group text-left bg-white rounded-3xl border border-pink-200/90 p-6 flex flex-col items-center text-center shadow-xs">
+          <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-gradient-to-br from-pink-50 to-rose-100/70 flex items-center justify-center mb-4 anim-float">
+            <svg width="84" height="84" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+              <circle cx="48" cy="48" r="42" fill="#FFF1F5"/>
+              <circle cx="48" cy="34" r="13" fill="#FDBA74"/>
+              <path d="M35 32 C36 20, 60 20, 61 32 C56 26, 40 26, 35 32Z" fill="#4C0519"/>
+              <circle cx="43.5" cy="34" r="1.5" fill="#4C0519"/>
+              <circle cx="52.5" cy="34" r="1.5" fill="#4C0519"/>
+              <path d="M44 39 C46 41.5, 50 41.5, 52 39" stroke="#9F1239" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M26 78 C26 58, 36 50, 48 50 C60 50, 70 58, 70 78 Z" fill="#EC4899"/>
+              <path d="M40 50 L48 61 L56 50" fill="#FFF1F5"/>
+              <circle cx="71" cy="30" r="10" fill="#E11D48"/>
+              <path d="M67.5 30.2 L70 32.7 L75 27.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h2 data-i18n="roleCustomerTitle" class="text-lg font-bold text-slate-900 group-hover:text-rose-700 transition">I'm a Customer</h2>
+          <p data-i18n="roleCustomerDesc" class="text-xs sm:text-sm text-slate-500 mt-1.5 leading-relaxed">
+            Voice search medicines, check lab test prices, track nearby pharmacies on live map.
+          </p>
+          <span class="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-rose-600 bg-pink-50 group-hover:bg-rose-600 group-hover:text-white px-4 py-2 rounded-full transition">
+            <span data-i18n="roleCustomerBtn">Open Customer App</span> <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </span>
+        </button>
+
+        <!-- Seller (Pharmacy) -->
+        <button type="button" data-enter-role="seller" class="role-card anim-up anim-d2 group text-left bg-white rounded-3xl border border-pink-200/90 p-6 flex flex-col items-center text-center shadow-xs">
+          <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-gradient-to-br from-rose-50 to-pink-100/70 flex items-center justify-center mb-4 anim-float" style="animation-delay:0.4s">
+            <svg width="84" height="84" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+              <circle cx="48" cy="48" r="42" fill="#FFF1F5"/>
+              <circle cx="48" cy="33" r="13" fill="#FED7AA"/>
+              <path d="M35 31 C36 19, 60 19, 61 31 C56 25, 40 25, 35 31Z" fill="#3B0712"/>
+              <circle cx="43.5" cy="33" r="1.5" fill="#3B0712"/>
+              <circle cx="52.5" cy="33" r="1.5" fill="#3B0712"/>
+              <path d="M44 38 C46 40.5, 50 40.5, 52 38" stroke="#9F1239" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M25 78 C25 57, 35 49, 48 49 C61 49, 71 57, 71 78 Z" fill="#FFFFFF" stroke="#FB7185" stroke-width="2"/>
+              <path d="M41 49 L48 63 L55 49" fill="#FFE4E6"/>
+              <rect x="53" y="62" width="10" height="3.4" rx="1.5" fill="#DC2626"/>
+              <rect x="56.3" y="58.7" width="3.4" height="10" rx="1.5" fill="#DC2626"/>
+            </svg>
+          </div>
+          <h2 data-i18n="roleSellerTitle" class="text-lg font-bold text-slate-900 group-hover:text-rose-700 transition">I'm a Seller (Pharmacy)</h2>
+          <p data-i18n="roleSellerDesc" class="text-xs sm:text-sm text-slate-500 mt-1.5 leading-relaxed">
+            Update medicine stock in 15 seconds, set evening hours, and accept 15-min patient holds.
+          </p>
+          <span class="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-rose-600 bg-pink-50 group-hover:bg-rose-600 group-hover:text-white px-4 py-2 rounded-full transition">
+            <span data-i18n="roleSellerBtn">Open Seller Portal</span> <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </span>
+        </button>
+
+        <!-- Auditor -->
+        <button type="button" data-enter-role="auditor" class="role-card anim-up anim-d3 group text-left bg-white rounded-3xl border border-pink-200/90 p-6 flex flex-col items-center text-center shadow-xs">
+          <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-gradient-to-br from-pink-50 to-red-100/60 flex items-center justify-center mb-4 anim-float" style="animation-delay:0.8s">
+            <svg width="84" height="84" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+              <circle cx="48" cy="48" r="42" fill="#FFF1F5"/>
+              <circle cx="44" cy="33" r="13" fill="#FDBA74"/>
+              <path d="M31 31 C32 19, 56 19, 57 31 C52 25, 36 25, 31 31Z" fill="#4C0519"/>
+              <circle cx="39.5" cy="33" r="1.5" fill="#4C0519"/>
+              <circle cx="48.5" cy="33" r="1.5" fill="#4C0519"/>
+              <path d="M40 38 C42 40.5, 46 40.5, 48 38" stroke="#9F1239" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M23 78 C23 57, 33 49, 44 49 C55 49, 64 57, 64 78 Z" fill="#E11D48"/>
+              <rect x="57" y="46" width="20" height="26" rx="4" fill="#FFFFFF" stroke="#F43F5E" stroke-width="2"/>
+              <rect x="63" y="43" width="8" height="4" rx="2" fill="#EC4899"/>
+              <path d="M62 59 L66 63 L72 55" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h2 data-i18n="roleAuditorTitle" class="text-lg font-bold text-slate-900 group-hover:text-rose-700 transition">I'm an Auditor</h2>
+          <p data-i18n="roleAuditorDesc" class="text-xs sm:text-sm text-slate-500 mt-1.5 leading-relaxed">
+            Run physical pharmacy audits, track stipends &amp; transit pay, or apply to join.
+          </p>
+          <span class="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-rose-600 bg-pink-50 group-hover:bg-rose-600 group-hover:text-white px-4 py-2 rounded-full transition">
+            <span data-i18n="roleAuditorBtn">Open Auditor Hub</span> <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </span>
+        </button>
+      </div>
+
+      <!-- Quick Links -->
+      <div class="mt-7 flex flex-wrap items-center justify-center gap-3 anim-up anim-d3">
+        <button id="welcomeRecruitBtn" type="button" class="inline-flex items-center gap-2 text-xs font-semibold px-4 py-2.5 rounded-full bg-white hover:bg-pink-50 text-rose-700 border border-pink-200 shadow-2xs transition">
+          <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+          <span data-i18n="welcomeRecruitCta">Want to become a paid rural Auditor? Apply here</span>
+        </button>
+        <button id="welcomeRulesBtn" type="button" class="inline-flex items-center gap-2 text-xs font-medium px-4 py-2.5 rounded-full text-slate-500 hover:text-rose-700 transition">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+          <span data-i18n="rulesBtnLabel">6-State Freshness &amp; Safety Rules</span>
+        </button>
+      </div>
+    </main>
+
+    <footer data-i18n="footerText" class="max-w-5xl w-full mx-auto text-center text-[11px] text-slate-400">
+      OushodhKhuji • Aethermind 2026 Static Frontend Mockup (Pre-Dec 11 Code Lock • Simulated Savar Pilot Data)
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- WORKSPACE SHELL                                                       -->
+  <!-- ===================================================================== -->
+  <div id="screen-workspace" class="hidden min-h-screen flex flex-col pb-20 md:pb-8">
+    <header class="bg-white/95 backdrop-blur-md border-b border-pink-200/80 sticky top-0 z-30">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <button id="backToRolesBtn" type="button" class="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-full bg-pink-50 hover:bg-pink-100 text-rose-700 transition shrink-0">
+            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+            <span data-i18n="rolesBack">Roles</span>
+          </button>
+          <div class="flex items-center gap-2 truncate">
+            <span data-i18n="brandName" class="font-extrabold text-sm sm:text-base text-slate-900 truncate">OushodhKhuji</span>
+            <span id="workspaceRoleBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-gradient-to-r from-red-600 to-pink-600 text-white shrink-0">Customer</span>
+            <button type="button" id="openLiveUsersBtnWs" class="hidden lg:inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-pink-50 border border-pink-200 text-rose-800 hover:bg-pink-100 transition shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span class="live-users-short">142 online</span>
+            </button>
+          </div>
+        </div>
+
+        <nav id="desktopSubTabs" class="hidden md:flex items-center gap-1 bg-pink-50/90 p-1 rounded-full border border-pink-200/70"></nav>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" class="theme-toggle-btn p-2 rounded-full bg-pink-50 hover:bg-pink-100 border border-pink-200 text-rose-700 transition" title="Toggle Light / Dark Mode" aria-label="Toggle Dark Mode">
+            <i data-lucide="moon" class="theme-icon-moon w-3.5 h-3.5"></i>
+            <i data-lucide="sun" class="theme-icon-sun w-3.5 h-3.5 hidden"></i>
+          </button>
+          <button type="button" class="open-loc-modal inline-flex items-center gap-1 bg-pink-50 hover:bg-pink-100 border border-pink-200 rounded-full px-2.5 py-1.5 text-[11px] font-bold text-rose-800 transition max-w-[130px] sm:max-w-none truncate">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-rose-600 shrink-0"></i>
+            <span class="active-loc-label truncate">Savar, Dhaka</span>
+          </button>
+          <div class="inline-flex items-center bg-pink-50 border border-pink-200 rounded-full p-0.5">
+            <button type="button" data-set-lang="en" class="lang-pill px-2 py-1 rounded-full text-[10px] font-bold transition">EN</button>
+            <button type="button" data-set-lang="bn" class="lang-pill px-2 py-1 rounded-full text-[10px] font-bold transition">বাংলা</button>
+          </div>
+          <button id="topCallBtn" type="button" class="p-2 rounded-full bg-pink-50 hover:bg-rose-600 text-rose-700 hover:text-white transition" aria-label="Call Desk">
+            <i data-lucide="phone-call" class="w-4 h-4"></i>
+          </button>
+          <button id="topRulesBtn" type="button" class="p-2 rounded-full bg-slate-100 hover:bg-pink-100 text-slate-600 hover:text-rose-700 transition" aria-label="Safety Rules">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-5">
+
+      <!-- =============================================================== -->
+      <!-- CUSTOMER 1: MEDICINES + VOICE SEARCH                            -->
+      <!-- =============================================================== -->
+      <section id="sub-customer-medicines" class="sub-view hidden space-y-5 anim-up">
+        <div class="bg-white rounded-3xl border border-pink-200/80 shadow-xs p-4 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-50 to-rose-100 border border-pink-200 flex items-center justify-center shrink-0 anim-float" aria-hidden="true">
+                <svg width="38" height="38" viewBox="0 0 48 48" fill="none">
+                  <circle cx="20" cy="16" r="7" fill="#FDBA74"/>
+                  <path d="M13 15 C14 9, 26 9, 27 15 C24 12, 16 12, 13 15Z" fill="#4C0519"/>
+                  <path d="M8 40 C8 29, 13 25, 20 25 C27 25, 32 29, 32 40 Z" fill="#EC4899"/>
+                  <rect x="29" y="18" width="12" height="18" rx="3" fill="#FFFFFF" stroke="#E11D48" stroke-width="2"/>
+                  <rect x="32.5" y="25" width="5" height="2" rx="1" fill="#E11D48"/>
+                  <rect x="34" y="23.5" width="2" height="5" rx="1" fill="#E11D48"/>
+                </svg>
+              </div>
+              <div>
+                <h1 data-i18n="medHeading" class="text-lg sm:text-xl font-extrabold text-slate-900">Find Verified Medicine</h1>
+                <p data-i18n="medSub" class="text-xs text-slate-500">Type or speak in Bangla, English, or local dialect</p>
+              </div>
+            </div>
+            <select id="voiceDialectSelect" class="text-xs font-semibold bg-pink-50 border border-pink-200 text-rose-800 rounded-full px-3 py-1.5 outline-none focus:border-rose-500">
+              <option value="bn-BD">বাংলা (Standard)</option>
+              <option value="en-US">English</option>
+              <option value="ctg">Chittagonian (চাঁটগাঁইয়া)</option>
+              <option value="syl">Sylheti (সিলেটি)</option>
+              <option value="raj">Rajshahi (রাজশাহী)</option>
+              <option value="bar">Barishali (বরিশাইল্যা)</option>
+              <option value="noa">Noakhali (নোয়াখাইল্যা)</option>
+            </select>
+          </div>
+
+          <form id="medSearchForm" class="flex items-center gap-2">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-rose-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input id="medSearchInput" type="text" value="Napa 500 tablet kothay pabo?" class="w-full pl-10 pr-9 py-3 rounded-2xl border border-pink-200 bg-rose-50/30 focus:bg-white focus:border-rose-500 focus:ring-2 focus:ring-pink-300/40 text-sm outline-none transition" />
+              <button id="medClearBtn" type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-600" aria-label="Clear">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <button id="voiceSearchBtn" type="button" class="w-12 h-12 rounded-2xl bg-pink-100 hover:bg-rose-600 text-rose-700 hover:text-white flex items-center justify-center shrink-0 transition anim-pulse-ring" aria-label="Voice Search">
+              <i data-lucide="mic" class="w-5 h-5"></i>
+            </button>
+            <button type="submit" data-i18n="searchBtn" class="px-4 sm:px-5 h-12 rounded-2xl bg-gradient-to-r from-red-600 to-pink-600 hover:from-red-700 hover:to-pink-700 text-white text-sm font-bold shadow-sm transition shrink-0">
+              Search
+            </button>
+          </form>
+
+          <div id="voiceListeningBar" class="hidden rounded-2xl bg-gradient-to-r from-red-600 to-pink-600 text-white p-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="flex items-end gap-1 h-5">
+                <span class="w-1 h-3 bg-white rounded-full voice-bar"></span>
+                <span class="w-1 h-5 bg-pink-200 rounded-full voice-bar" style="animation-delay:0.15s"></span>
+                <span class="w-1 h-4 bg-white rounded-full voice-bar" style="animation-delay:0.3s"></span>
+                <span class="w-1 h-5 bg-pink-200 rounded-full voice-bar" style="animation-delay:0.45s"></span>
+              </div>
+              <div class="text-xs">
+                <div id="voiceStatusTitle" class="font-bold">Listening...</div>
+                <div id="voiceStatusSub" class="text-pink-100 text-[11px]">Speak clearly</div>
+              </div>
+            </div>
+            <button id="stopVoiceBtn" type="button" data-i18n="stopBtn" class="px-3 py-1.5 rounded-full bg-white/20 hover:bg-white/30 text-xs font-bold">Stop</button>
+          </div>
+
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            <button type="button" data-q="Napa 500 tablet kothay pabo?" class="q-chip shrink-0 text-xs font-medium px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-800 border border-pink-200 transition">Napa 500</button>
+            <button type="button" data-q="Seclo 20 capsule" class="q-chip shrink-0 text-xs font-medium px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-800 border border-pink-200 transition">Seclo 20</button>
+            <button type="button" data-q="Orsaline-N" class="q-chip shrink-0 text-xs font-medium px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-800 border border-pink-200 transition">Orsaline-N</button>
+            <button type="button" data-q="Monas 10" class="q-chip shrink-0 text-xs font-medium px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-800 border border-pink-200 transition">Monas 10</button>
+            <button type="button" data-q="Napa" class="q-chip shrink-0 text-xs font-medium px-3 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition">Napa (Ambiguous)</button>
+            <button type="button" data-q="Azithromycin 500" class="q-chip shrink-0 text-xs font-medium px-3 py-1.5 rounded-full bg-red-50 hover:bg-red-100 text-red-800 border border-red-200 transition">Azithromycin (Rx)</button>
+            <button type="button" data-q="Jor hoise ki khabo?" class="q-chip shrink-0 text-xs font-medium px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition">Symptom Test</button>
+          </div>
+        </div>
+
+        <!-- Active Urgent Delivery Live Tracker (Customer) -->
+        <div id="customerDeliveryTracker" class="hidden"></div>
+        <div id="medNormBanner"></div>
+        <div id="medDisambigBox" class="hidden"></div>
+
+        <div id="medResultsWrap" class="space-y-3">
+          <div class="flex items-center justify-between gap-2 px-1">
+            <h2 id="medResultsTitle" class="text-sm font-bold text-slate-800">Nearby Licensed Pharmacies</h2>
+            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer">
+              <input id="medLateToggle" type="checkbox" class="rounded text-rose-600 focus:ring-rose-500" />
+              <span data-i18n="openLateLabel">Open past 10 PM</span>
+            </label>
+          </div>
+          <div id="medPharmacyList" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- CUSTOMER 2: TESTS AVAILABILITY & PRICE CHECKER                  -->
+      <!-- =============================================================== -->
+      <section id="sub-customer-tests" class="sub-view hidden space-y-5 anim-up">
+        <div class="bg-white rounded-3xl border border-pink-200/80 shadow-xs p-4 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <h1 data-i18n="testsHeading" class="text-lg sm:text-xl font-extrabold text-slate-900">Lab Tests &amp; Price Checker</h1>
+              <p data-i18n="testsSub" class="text-xs text-slate-500">Compare verified diagnostic test prices &amp; availability in Savar</p>
+            </div>
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-pink-50 to-rose-100 border border-pink-200 flex items-center justify-center shrink-0 anim-float" aria-hidden="true">
+              <svg width="42" height="42" viewBox="0 0 48 48" fill="none">
+                <circle cx="19" cy="15" r="6.5" fill="#FED7AA"/>
+                <path d="M12.5 14 C13.5 8.5, 24.5 8.5, 25.5 14 C23 11, 15 11, 12.5 14Z" fill="#3B0712"/>
+                <path d="M8 39 C8 29, 13 24, 19 24 C25 24, 30 29, 30 39 Z" fill="#FFFFFF" stroke="#FB7185" stroke-width="1.8"/>
+                <path d="M34 14 L34 26 L40 36 C41 37.5, 40 39, 38 39 L30 39 C28 39, 27 37.5, 28 36 L34 26" fill="#FCE7F3" stroke="#E11D48" stroke-width="2" stroke-linejoin="round"/>
+                <circle cx="34" cy="34" r="2.2" fill="#E11D48"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-rose-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="testSearchInput" type="text" placeholder="Search CBC, Dengue NS1, Blood Sugar, X-Ray, ECG..." class="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-pink-200 bg-rose-50/30 focus:bg-white focus:border-rose-500 text-sm outline-none" />
+            </div>
+            <div id="testCategoryChips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+          </div>
+        </div>
+
+        <div id="testCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- CUSTOMER 3: REFINED LIVE MAP (GPS + ROUTES + SYNCED CARDS)      -->
+      <!-- =============================================================== -->
+      <section id="sub-customer-map" class="sub-view hidden space-y-4 anim-up">
+        <div class="bg-white rounded-3xl border border-pink-200/80 shadow-xs p-4 sm:p-5 space-y-3.5">
+          <!-- Map Top Bar -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-50 to-rose-100 border border-pink-200 flex items-center justify-center shrink-0 anim-float" aria-hidden="true">
+                <svg width="38" height="38" viewBox="0 0 48 48" fill="none">
+                  <rect x="6" y="14" width="36" height="24" rx="6" fill="#FFF1F5" stroke="#FDA4AF" stroke-width="1.8"/>
+                  <path d="M12 32 C18 24, 28 30, 36 20" stroke="#EC4899" stroke-width="2" stroke-dasharray="3 3" stroke-linecap="round"/>
+                  <path d="M24 8 C19.5 8, 16 11.5, 16 16 C16 21.5, 24 29, 24 29 C24 29, 32 21.5, 32 16 C32 11.5, 28.5 8, 24 8 Z" fill="#E11D48"/>
+                  <circle cx="24" cy="16" r="3" fill="#FFFFFF"/>
+                </svg>
+              </div>
+              <div>
+                <h1 class="text-lg font-extrabold text-slate-900 flex items-center gap-1.5">
+                  <span data-i18n="mapHeading">Live Pharmacy &amp; Lab Map</span>
+                </h1>
+                <p id="mapStatusLine" class="text-xs text-slate-500">Bangladesh Live Map • Tap any pin for route &amp; ETA</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="liveTrackBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-gradient-to-r from-red-600 to-pink-600 text-white text-xs font-bold shadow-sm transition">
+                <i data-lucide="crosshair" class="w-3.5 h-3.5"></i>
+                <span id="liveTrackBtnText" data-i18n="startGps">Start Live GPS</span>
+              </button>
+              <select id="mapSkuSelect" class="text-xs font-semibold bg-pink-50 border border-pink-200 text-rose-800 rounded-full px-3 py-2 outline-none">
+                <option value="napa-500">Napa 500 mg</option>
+                <option value="seclo-20">Seclo 20 mg</option>
+                <option value="orsaline-n">Orsaline-N</option>
+                <option value="monas-10">Monas 10 mg</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Filter Pills -->
+          <div id="mapFilterPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+
+          <!-- Active Route & ETA Banner (Shown when a location is selected) -->
+          <div id="mapRouteBanner" class="hidden rounded-2xl bg-gradient-to-r from-rose-50 to-pink-50 border border-pink-300 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-0.5">
+              <div id="routeDestName" class="text-sm font-extrabold text-rose-950"></div>
+              <div id="routeMetrics" class="text-xs text-rose-800 font-medium"></div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="routeHoldBtn" type="button" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">15-Min Hold</button>
+              <button id="routeCallBtn" type="button" class="px-3.5 py-2 rounded-xl bg-white border border-pink-300 text-rose-800 text-xs font-bold">Call</button>
+              <button id="clearRouteBtn" type="button" class="p-2 rounded-xl bg-white/80 text-slate-500 hover:text-rose-700" aria-label="Clear Route"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+          </div>
+
+          <!-- Explicit Pixel-Height Map -->
+          <div id="liveLeafletMap" class="w-full rounded-2xl overflow-hidden border border-pink-200 shadow-inner" style="height: 380px;"></div>
+
+          <!-- Legend -->
+          <div class="flex flex-wrap items-center gap-4 text-[11px] text-slate-600">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span> <span data-i18n="legYou">Your Live GPS</span></span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> <span data-i18n="legVerified">Verified In Stock</span></span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> <span data-i18n="legRecheck">Recheck / Out</span></span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-pink-500"></span> <span data-i18n="legLab">Diagnostic Lab</span></span>
+          </div>
+        </div>
+
+        <!-- Synced Clickable Nearby Cards -->
+        <div class="space-y-2">
+          <h2 data-i18n="mapNearbyTitle" class="text-xs font-bold uppercase tracking-wider text-rose-800/80 px-1">Tap a location to fly &amp; draw route</h2>
+          <div id="mapSyncedCards" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- SELLER: CLEAN STOCK & 15-MIN HOLDS (MONEY TRACKER REMOVED)      -->
+      <!-- =============================================================== -->
+      <section id="sub-seller-stock" class="sub-view hidden space-y-5 anim-up">
+        <div class="bg-white rounded-3xl border border-pink-200/80 shadow-xs p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-50 to-pink-100 border border-pink-200 flex items-center justify-center shrink-0 anim-float" aria-hidden="true">
+              <svg width="38" height="38" viewBox="0 0 48 48" fill="none">
+                <circle cx="24" cy="15" r="7" fill="#FED7AA"/>
+                <path d="M17 14 C18 8, 30 8, 31 14 C28 11, 20 11, 17 14Z" fill="#3B0712"/>
+                <path d="M11 40 C11 29, 17 24, 24 24 C31 24, 37 29, 37 40 Z" fill="#FFFFFF" stroke="#FB7185" stroke-width="2"/>
+                <rect x="26" y="31" width="6" height="2.2" rx="1" fill="#DC2626"/>
+                <rect x="27.9" y="29.1" width="2.2" height="6" rx="1" fill="#DC2626"/>
+              </svg>
+            </div>
+            <div>
+              <h1 data-i18n="sellerHeading" class="text-lg font-extrabold text-slate-900">Pharmacy Quick Control</h1>
+              <p data-i18n="sellerSub" class="text-xs text-slate-500">1-tap stock confirmation (≤15s target) &amp; evening closing hours</p>
+            </div>
+          </div>
+          <select id="sellerShopSelect" class="text-xs sm:text-sm font-bold bg-pink-50 border border-pink-200 text-rose-900 rounded-2xl px-3.5 py-2.5 outline-none"></select>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-pink-200/80 shadow-xs p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="clock" class="w-4 h-4 text-rose-600"></i>
+              <span data-i18n="sellerHoldTitle">Incoming 15-Min Hold Requests</span>
+            </h2>
+            <span id="sellerPendingBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-pink-100 text-rose-800">0</span>
+          </div>
+          <div id="sellerHoldQueue" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Seller Urgent Delivery Capability & Dispatch Queue -->
+        <div class="bg-white rounded-3xl border border-pink-200/80 shadow-xs p-4 sm:p-5 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-rose-50 border border-pink-200 flex items-center justify-center text-rose-600 shrink-0">
+                <i data-lucide="bike" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                  <span data-i18n="sellerDelTitle">Urgent Home Delivery Orders</span>
+                  <span id="sellerDelCountBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">0</span>
+                </h2>
+                <p data-i18n="sellerDelSub" class="text-[11px] text-slate-500">For patients who cannot travel to the pharmacy</p>
+              </div>
+            </div>
+            <label class="inline-flex items-center gap-2 text-xs font-bold px-3 py-1.5 rounded-full bg-pink-50 border border-pink-200 text-rose-900 cursor-pointer select-none">
+              <input id="sellerDeliveryCapableToggle" type="checkbox" class="rounded text-rose-600 focus:ring-rose-500" />
+              <span data-i18n="sellerDelToggle">We Offer Urgent Delivery</span>
+            </label>
+          </div>
+          <div id="sellerDeliveryQueue" class="space-y-2.5"></div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-pink-200/80 shadow-xs p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 data-i18n="sellerHoursTitle" class="text-sm font-bold text-slate-900">Evening Closing Time</h2>
+            <div id="sellerHoursBtns" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <div class="border-t border-pink-100 pt-4">
+            <div class="flex items-center justify-between mb-2">
+              <h2 data-i18n="sellerStockTitle" class="text-sm font-bold text-slate-900">1-Tap Stock Status</h2>
+              <span id="sellerSpeedTag" class="text-[11px] font-semibold text-rose-700 bg-pink-50 px-2.5 py-1 rounded-full">Target ≤15s</span>
+            </div>
+            <div id="sellerStockList" class="divide-y divide-pink-100/80"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- AUDITOR 1: AUDITOR DASHBOARD                                    -->
+      <!-- =============================================================== -->
+      <section id="sub-auditor-dashboard" class="sub-view hidden space-y-5 anim-up">
+        <div class="grid grid-cols-3 gap-3">
+          <div class="bg-white rounded-2xl border border-pink-200/80 p-3.5 shadow-2xs">
+            <div data-i18n="audKpi1" class="text-[11px] text-slate-500">Today's Visits</div>
+            <div id="audKpiVisits" class="text-xl font-extrabold text-rose-700 mt-0.5">4 / 5</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-pink-200/80 p-3.5 shadow-2xs">
+            <div data-i18n="audKpi2" class="text-[11px] text-slate-500">Needs Recheck</div>
+            <div id="audKpiRecheck" class="text-xl font-extrabold text-amber-600 mt-0.5">0</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-pink-200/80 p-3.5 shadow-2xs">
+            <div data-i18n="audKpi3" class="text-[11px] text-slate-500">Safety Gate</div>
+            <div id="audKpiSafety" class="text-sm font-bold text-rose-600 mt-1.5">0/4</div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-pink-200/80 shadow-xs p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-50 to-red-100 border border-pink-200 flex items-center justify-center shrink-0 anim-float" aria-hidden="true">
+                <svg width="38" height="38" viewBox="0 0 48 48" fill="none">
+                  <circle cx="20" cy="15" r="7" fill="#FDBA74"/>
+                  <path d="M13 14 C14 8, 26 8, 27 14 C24 11, 16 11, 13 14Z" fill="#4C0519"/>
+                  <path d="M8 40 C8 29, 13 24, 20 24 C27 24, 32 29, 32 40 Z" fill="#E11D48"/>
+                  <rect x="28" y="21" width="13" height="17" rx="3" fill="#FFFFFF" stroke="#F43F5E" stroke-width="1.8"/>
+                  <path d="M31 29 L33.5 31.5 L38 26.5" stroke="#DC2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div>
+                <h1 data-i18n="audHeading" class="text-lg font-extrabold text-slate-900">Physical Stock Audit</h1>
+                <p data-i18n="audSub" class="text-xs text-slate-500">Hub-and-Spoke cluster • Daylight safe shifts only</p>
+              </div>
+            </div>
+            <select id="auditorShopSelect" class="text-xs sm:text-sm font-bold bg-pink-50 border border-pink-200 text-rose-900 rounded-2xl px-3.5 py-2.5 outline-none"></select>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs bg-rose-50/70 p-3.5 rounded-2xl border border-pink-200">
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="aud-safety rounded text-rose-600" /> <span data-i18n="safe1">Daylight safe shift (no lone after-dark)</span></label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="aud-safety rounded text-rose-600" /> <span data-i18n="safe2">Supervisor check-in logged</span></label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="aud-safety rounded text-rose-600" /> <span data-i18n="safe3">Pharmacy owner consent confirmed</span></label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="aud-safety rounded text-rose-600" /> <span data-i18n="safe4">Zero patient / prescription photos</span></label>
+          </div>
+
+          <div id="auditorSkuList" class="divide-y divide-pink-100"></div>
+
+          <button id="auditorSubmitBtn" type="button" disabled data-i18n="audSubmitBtn" class="w-full py-3 rounded-2xl bg-gradient-to-r from-red-600 to-pink-600 disabled:from-slate-300 disabled:to-slate-300 text-white text-sm font-bold shadow-sm transition">
+            Log Immutable Physical Audit
+          </button>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-pink-200/80 shadow-xs p-4 sm:p-5">
+          <h2 class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+            <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600"></i>
+            <span data-i18n="audRecheckTitle">Overdue (&gt;48h) &amp; Flagged Rechecks</span>
+          </h2>
+          <div id="auditorRecheckList" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- AUDITOR 2: AUDITOR MONEY TRACKER                                -->
+      <!-- =============================================================== -->
+      <section id="sub-auditor-money" class="sub-view hidden space-y-5 anim-up">
+        <div class="grid grid-cols-3 gap-3">
+          <div class="bg-white rounded-2xl border border-pink-200/80 p-4 shadow-2xs">
+            <div data-i18n="audStipendLbl" class="text-[11px] text-slate-500">Audit Stipend</div>
+            <div id="audMoneyStipend" class="text-lg sm:text-2xl font-extrabold text-rose-700 mt-1">৳0</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-pink-200/80 p-4 shadow-2xs">
+            <div data-i18n="audTransitLbl" class="text-[11px] text-slate-500">Transit Pay</div>
+            <div id="audMoneyTransit" class="text-lg sm:text-2xl font-extrabold text-pink-600 mt-1">৳0</div>
+          </div>
+          <div class="bg-gradient-to-br from-red-600 to-pink-600 rounded-2xl p-4 text-white shadow-sm">
+            <div data-i18n="audTotalLbl" class="text-[11px] text-pink-100">Total Earned</div>
+            <div id="audMoneyTotal" class="text-lg sm:text-2xl font-extrabold mt-1">৳0</div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-pink-200/80 shadow-xs p-4 sm:p-5 space-y-2.5">
+          <div class="flex items-center justify-between text-xs font-semibold">
+            <span data-i18n="audGoalLbl" class="text-slate-700">Monthly Target (70 visits • ৳8,000 stipend + transit)</span>
+            <span id="audProgressPct" class="text-rose-700">0%</span>
+          </div>
+          <div class="w-full h-3 rounded-full bg-pink-100 overflow-hidden">
+            <div id="audProgressBar" class="h-full rounded-full bg-gradient-to-r from-red-600 to-pink-500 transition-all duration-500" style="width: 45%"></div>
+          </div>
+        </div>
+
+        <form id="audMoneyForm" class="bg-white rounded-3xl border border-pink-200/80 shadow-xs p-4 sm:p-5 space-y-3">
+          <h2 data-i18n="audLogFormTitle" class="text-sm font-bold text-slate-900">Log Completed Shift or Transit Claim</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+            <input id="audTxNote" type="text" required placeholder="e.g. Ashulia Bazaar 4 visits" class="sm:col-span-2 px-3.5 py-2.5 rounded-xl border border-pink-200 text-sm outline-none focus:border-rose-500" />
+            <input id="audTxAmount" type="number" min="1" required placeholder="Amount (৳)" class="px-3.5 py-2.5 rounded-xl border border-pink-200 text-sm outline-none focus:border-rose-500" />
+            <select id="audTxKind" class="px-3.5 py-2.5 rounded-xl border border-pink-200 text-sm bg-pink-50 text-rose-900 font-semibold outline-none">
+              <option value="stipend">Audit Stipend</option>
+              <option value="transit">Transit Reimbursement</option>
+            </select>
+          </div>
+          <button type="submit" data-i18n="audSaveBtn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-pink-600 text-white text-xs font-bold shadow-xs">
+            Record Entry
+          </button>
+        </form>
+
+        <div class="bg-white rounded-3xl border border-pink-200/80 shadow-xs p-4 sm:p-5">
+          <h2 data-i18n="audHistoryTitle" class="text-sm font-bold text-slate-900 mb-3">Payout History</h2>
+          <div id="audTxList" class="divide-y divide-pink-100"></div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- AUDITOR 3: AUDITOR RECRUITMENT DASHBOARD                        -->
+      <!-- =============================================================== -->
+      <section id="sub-auditor-recruit" class="sub-view hidden space-y-5 anim-up">
+        <div class="bg-gradient-to-r from-red-600 via-rose-600 to-pink-600 rounded-3xl p-5 sm:p-6 text-white shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div class="hidden sm:flex w-16 h-16 rounded-2xl bg-white/20 items-center justify-center shrink-0 anim-float" aria-hidden="true">
+              <svg width="48" height="48" viewBox="0 0 60 60" fill="none">
+                <circle cx="21" cy="21" r="7.5" fill="#FDBA74"/>
+                <path d="M10 48 C10 37, 15 32, 21 32 C27 32, 32 37, 32 48 Z" fill="#FFFFFF"/>
+                <circle cx="39" cy="22" r="7" fill="#FED7AA"/>
+                <path d="M29 48 C29 38, 33 33, 39 33 C45 33, 50 38, 50 48 Z" fill="#FCE7F3"/>
+                <circle cx="30" cy="14" r="5" fill="#FFE4E6"/>
+                <path d="M28 14 L29.5 15.5 L32.5 12.5" stroke="#E11D48" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="space-y-1">
+              <span data-i18n="recBadge" class="inline-block text-[11px] font-bold uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full">Now Hiring Local Part-Time Auditors</span>
+              <h1 data-i18n="recHeading" class="text-xl sm:text-2xl font-extrabold">Auditor Recruitment Dashboard</h1>
+              <p data-i18n="recSub" class="text-xs sm:text-sm text-pink-100">Daylight-only shifts • Upfront bazaar transit pay • Supervisor check-ins</p>
+            </div>
+          </div>
+          <div class="bg-white/15 rounded-2xl px-4 py-3 text-center shrink-0">
+            <div class="text-2xl font-extrabold">৳8,000<span class="text-xs font-normal">/mo</span></div>
+            <div data-i18n="recPaySub" class="text-[11px] text-pink-100">Part-time + Transit</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-white rounded-2xl border border-pink-200/80 p-3.5 text-center">
+            <div class="text-xs font-bold text-slate-900">Savar Sadar</div>
+            <div class="text-lg font-extrabold text-rose-600 mt-0.5">2 Slots</div>
+            <div class="text-[11px] text-slate-500">Tier A Hubs</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-pink-200/80 p-3.5 text-center">
+            <div class="text-xs font-bold text-slate-900">Ashulia</div>
+            <div class="text-lg font-extrabold text-rose-600 mt-0.5">2 Slots</div>
+            <div class="text-[11px] text-slate-500">Tier B Hubs</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-pink-200/80 p-3.5 text-center">
+            <div class="text-xs font-bold text-slate-900">Dhamrai</div>
+            <div class="text-lg font-extrabold text-rose-600 mt-0.5">3 Slots</div>
+            <div class="text-[11px] text-slate-500">Pilot Expansion</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-pink-200/80 p-3.5 text-center">
+            <div class="text-xs font-bold text-slate-900">Keraniganj</div>
+            <div class="text-lg font-extrabold text-rose-600 mt-0.5">2 Slots</div>
+            <div class="text-[11px] text-slate-500">Waitlist</div>
+          </div>
+        </div>
+
+        <form id="recruitForm" class="bg-white rounded-3xl border border-pink-200/80 shadow-xs p-4 sm:p-5 space-y-3">
+          <h2 data-i18n="recFormTitle" class="text-sm font-bold text-slate-900">Apply to Become a Field Auditor</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <input id="recName" type="text" required placeholder="Full Name" class="px-3.5 py-2.5 rounded-xl border border-pink-200 text-sm outline-none focus:border-rose-500" />
+            <input id="recPhone" type="text" required placeholder="Phone (+880 1XXX...)" class="px-3.5 py-2.5 rounded-xl border border-pink-200 text-sm outline-none focus:border-rose-500" />
+            <select id="recArea" class="px-3.5 py-2.5 rounded-xl border border-pink-200 text-sm bg-pink-50 text-rose-900 font-semibold outline-none">
+              <option value="Savar Sadar">Savar Sadar</option>
+              <option value="Ashulia">Ashulia</option>
+              <option value="Dhamrai">Dhamrai</option>
+              <option value="Keraniganj">Keraniganj</option>
+            </select>
+          </div>
+          <button type="submit" data-i18n="recSubmitBtn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-pink-600 text-white text-xs font-bold shadow-xs">
+            Submit Auditor Application
+          </button>
+        </form>
+
+        <div class="bg-white rounded-3xl border border-pink-200/80 shadow-xs p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h2 data-i18n="recPipeTitle" class="text-sm font-bold text-slate-900">Applicant Pipeline</h2>
+            <span id="recruitCountBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-pink-100 text-rose-800">0</span>
+          </div>
+          <div id="recruitList" class="divide-y divide-pink-100"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom App Bar -->
+    <nav id="mobileBottomTabs" class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-pink-200 px-2 py-1.5 flex items-center justify-around shadow-lg"></nav>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FLOATING AI CHATBOT & EXPANDED FAQ CENTER ("KHOJ AI HELPER")          -->
+  <!-- ===================================================================== -->
+  <button id="chatFabBtn" type="button" class="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-40 w-14 h-14 rounded-full bg-gradient-to-br from-red-600 to-pink-600 text-white shadow-xl shadow-rose-300/60 flex items-center justify-center hover:scale-105 transition anim-pulse-ring" aria-label="Open Khuji AI Assistant">
+    <i data-lucide="message-circle-heart" class="w-6 h-6"></i>
+  </button>
+
+  <div id="chatDrawer" class="hidden fixed bottom-20 md:bottom-24 right-4 md:right-6 z-50 w-[calc(100vw-2rem)] max-w-md bg-white rounded-3xl border border-pink-200 shadow-2xl overflow-hidden flex flex-col anim-up" style="height: 540px; max-height: 78vh;">
+    <div class="bg-gradient-to-r from-red-600 to-pink-600 text-white px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center">
+          <i data-lucide="bot" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div data-i18n="chatTitle" class="text-sm font-bold leading-tight">Khuji AI Helper</div>
+          <div data-i18n="chatSub" class="text-[11px] text-pink-100">Where to get what • 16 FAQs</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="chatModeToggle" type="button" class="px-2.5 py-1 rounded-full bg-white/20 hover:bg-white/30 text-[11px] font-bold transition">Browse FAQs</button>
+        <button id="closeChatBtn" type="button" class="p-1.5 rounded-full hover:bg-white/20 transition" aria-label="Close"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+    </div>
+
+    <!-- Chat Mode -->
+    <div id="chatModeView" class="flex-1 flex flex-col min-h-0">
+      <div id="chatMessages" class="flex-1 overflow-y-auto p-3.5 space-y-2.5 bg-rose-50/30 text-xs"></div>
+      <div id="chatQuickPills" class="px-3 py-2 bg-white border-t border-pink-100 flex gap-1.5 overflow-x-auto no-scrollbar"></div>
+      <form id="chatForm" class="p-3 bg-white border-t border-pink-100 flex items-center gap-2">
+        <input id="chatInput" type="text" placeholder="Ask anything about medicines, labs, holds..." class="flex-1 px-3.5 py-2 rounded-full border border-pink-200 text-xs outline-none focus:border-rose-500" />
+        <button type="submit" class="w-9 h-9 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center shrink-0">
+          <i data-lucide="send" class="w-4 h-4"></i>
+        </button>
+      </form>
+    </div>
+
+    <!-- Expanded Browse FAQs Mode -->
+    <div id="faqModeView" class="hidden flex-1 flex flex-col min-h-0 bg-rose-50/20">
+      <div id="faqCatTabs" class="px-3 py-2.5 bg-white border-b border-pink-100 flex gap-1.5 overflow-x-auto no-scrollbar"></div>
+      <div id="faqAccordionList" class="flex-1 overflow-y-auto p-3 space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- Modals -->
+  <div id="callModal" class="hidden fixed inset-0 z-50 bg-rose-950/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-pink-200 space-y-4 anim-up">
+      <div class="flex items-center justify-between">
+        <h3 data-i18n="callModalTitle" class="text-base font-extrabold text-slate-900">1-Tap Assisted Call Desk</h3>
+        <button type="button" class="close-modal text-slate-400 hover:text-rose-600" data-modal="callModal"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <p data-i18n="callModalDesc" class="text-xs text-slate-600 leading-relaxed">
+        No mobile data pack or using a feature phone? Call our local operator to check verified stock and nearby open pharmacies over voice or SMS.
+      </p>
+      <div class="bg-pink-50 rounded-2xl p-3.5 text-xs space-y-1.5 border border-pink-200">
+        <div class="flex justify-between"><span class="text-slate-500">Helpline (Demo)</span><strong class="text-rose-800">+880 1700-000-040</strong></div>
+        <div class="flex justify-between"><span class="text-slate-500">Evening Desk</span><strong class="text-slate-800">6:00 PM – 11:00 PM</strong></div>
+      </div>
+      <button id="simCallBtn" type="button" data-i18n="simCallBtn" class="w-full py-2.5 rounded-2xl bg-gradient-to-r from-red-600 to-pink-600 text-white text-sm font-bold">
+        Simulate 1-Tap Call
+      </button>
+    </div>
+  </div>
+
+  <div id="rulesModal" class="hidden fixed inset-0 z-50 bg-rose-950/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-pink-200 max-h-[82vh] overflow-y-auto space-y-3 anim-up">
+      <div class="flex items-center justify-between">
+        <h3 data-i18n="rulesBtnLabel" class="text-base font-extrabold text-slate-900">6-State Freshness &amp; Safety Rules</h3>
+        <button type="button" class="close-modal text-slate-400 hover:text-rose-600" data-modal="rulesModal"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="space-y-2 text-xs text-slate-700">
+        <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200"><strong>Field Verified:</strong> Physical audit timestamp; never guarantees live shelf stock.</div>
+        <div class="p-2.5 rounded-xl bg-pink-50 border border-pink-200"><strong>Pharmacist Confirmed:</strong> Direct confirmation timestamp from licensed pharmacist.</div>
+        <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200"><strong>Needs Recheck:</strong> &gt;48h stale or patient-flagged; never implies availability.</div>
+        <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200"><strong>Unavailable:</strong> Explicitly confirmed out of stock.</div>
+        <div class="p-2.5 rounded-xl bg-fuchsia-50 border border-fuchsia-200"><strong>Reservation Requested:</strong> "Waiting for pharmacist acceptance" — not held yet.</div>
+        <div class="p-2.5 rounded-xl bg-green-50 border border-green-300"><strong>Reservation Confirmed:</strong> Accepted by pharmacist with live 15-min countdown.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Customer Urgent Delivery Request Modal -->
+  <div id="urgentDeliveryModal" class="hidden fixed inset-0 z-50 bg-rose-950/45 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-pink-200 space-y-4 anim-up">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-50 to-pink-100 border border-pink-200 flex items-center justify-center shrink-0">
+            <svg width="32" height="32" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+              <circle cx="12" cy="29" r="4.5" stroke="#E11D48" stroke-width="2.2" fill="#FFF1F5"/>
+              <circle cx="29" cy="29" r="4.5" stroke="#E11D48" stroke-width="2.2" fill="#FFF1F5"/>
+              <path d="M12 29 L18 19 L27 19 L29 29" stroke="#EC4899" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="8" y="13" width="10" height="8" rx="2" fill="#DC2626"/>
+              <path d="M11.5 17 H14.5 M13 15.5 V18.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <h3 data-i18n="delModalTitle" class="text-base font-extrabold text-slate-900">Request Urgent Home Delivery</h3>
+            <p id="delModalSubtitle" class="text-xs text-rose-700 font-semibold"></p>
+          </div>
+        </div>
+        <button type="button" class="close-modal text-slate-400 hover:text-rose-600 p-1" data-modal="urgentDeliveryModal"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <form id="urgentDeliveryForm" class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <input id="delPatientName" type="text" required placeholder="Patient Name" class="px-3.5 py-2.5 rounded-xl border border-pink-200 text-xs sm:text-sm outline-none focus:border-rose-500" />
+          <input id="delPatientPhone" type="text" required placeholder="Phone (+880 1XXX...)" class="px-3.5 py-2.5 rounded-xl border border-pink-200 text-xs sm:text-sm outline-none focus:border-rose-500" />
+        </div>
+        <input id="delAddress" type="text" required placeholder="House / Village / Road / Landmark" class="w-full px-3.5 py-2.5 rounded-xl border border-pink-200 text-xs sm:text-sm outline-none focus:border-rose-500" />
+        <input id="delNote" type="text" placeholder="Urgency note (e.g., Elderly patient, cannot travel)" class="w-full px-3.5 py-2.5 rounded-xl border border-pink-200 text-xs sm:text-sm outline-none focus:border-rose-500" />
+        <div class="rounded-xl bg-rose-50/70 border border-pink-200 p-2.5 text-[11px] text-rose-900 flex items-center justify-between">
+          <span><strong>Cash on Delivery</strong> • Est. 25–40 mins</span>
+          <span class="font-extrabold text-rose-700">Fee: ৳40</span>
+        </div>
+        <button type="submit" data-i18n="delSubmitBtn" class="w-full py-3 rounded-2xl bg-gradient-to-r from-red-600 to-pink-600 hover:from-red-700 hover:to-pink-700 text-white text-sm font-bold shadow-sm transition">
+          Confirm Urgent Delivery Request
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Nationwide Bangladesh Location Setup Modal -->
+  <div id="locationModal" class="hidden fixed inset-0 z-50 bg-rose-950/45 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-pink-200 max-h-[86vh] flex flex-col gap-4 anim-up">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-pink-50 border border-pink-200 flex items-center justify-center text-rose-600">
+            <i data-lucide="map-pinned" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 data-i18n="locModalTitle" class="text-base font-extrabold text-slate-900">Select Your Location in Bangladesh</h3>
+            <p data-i18n="locModalSub" class="text-xs text-slate-500">All 8 divisions supported • Updates pharmacies, labs &amp; map</p>
+          </div>
+        </div>
+        <button type="button" class="close-modal text-slate-400 hover:text-rose-600 p-1" data-modal="locationModal"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <!-- Auto-detect GPS button -->
+      <button id="autoDetectLocBtn" type="button" class="w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-red-600 to-pink-600 hover:from-red-700 hover:to-pink-700 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-xs transition">
+        <i data-lucide="crosshair" class="w-4 h-4"></i>
+        <span data-i18n="detectGpsBtn">Auto-Detect My Current Location (GPS)</span>
+      </button>
+
+      <!-- 8 Division Tabs -->
+      <div id="divisionTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+
+      <!-- Upazila / City Grid -->
+      <div id="upazilaGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 overflow-y-auto pr-1" style="max-height: 260px;"></div>
+    </div>
+  </div>
+
+  <!-- Live Users Activity Modal -->
+  <div id="liveUsersModal" class="hidden fixed inset-0 z-50 bg-rose-950/45 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-pink-200 space-y-4 anim-up">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <h3 data-i18n="liveUsersModalTitle" class="text-base font-extrabold text-slate-900">Live App Activity</h3>
+        </div>
+        <button type="button" class="close-modal text-slate-400 hover:text-rose-600" data-modal="liveUsersModal"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="text-center py-3 rounded-2xl bg-gradient-to-br from-rose-50 to-pink-50 border border-pink-200">
+        <div id="liveTotalBig" class="text-4xl font-extrabold text-rose-600">142</div>
+        <div data-i18n="liveUsersNowSub" class="text-xs font-semibold text-rose-800 mt-1">People actively using OushodhKhuji right now</div>
+      </div>
+      <div class="grid grid-cols-3 gap-2 text-center text-xs">
+        <div class="p-2.5 rounded-2xl bg-pink-50 border border-pink-200">
+          <div id="liveCustCount" class="text-lg font-extrabold text-slate-900">118</div>
+          <div data-i18n="liveCustLbl" class="text-[11px] text-slate-500">Customers</div>
+        </div>
+        <div class="p-2.5 rounded-2xl bg-pink-50 border border-pink-200">
+          <div id="liveSellCount" class="text-lg font-extrabold text-slate-900">16</div>
+          <div data-i18n="liveSellLbl" class="text-[11px] text-slate-500">Pharmacies</div>
+        </div>
+        <div class="p-2.5 rounded-2xl bg-pink-50 border border-pink-200">
+          <div id="liveAudCount" class="text-lg font-extrabold text-slate-900">8</div>
+          <div data-i18n="liveAudLbl" class="text-[11px] text-slate-500">Auditors</div>
+        </div>
+      </div>
+      <div class="space-y-1.5 text-xs pt-2 border-t border-pink-100 text-slate-500">
+        <div class="flex items-center justify-between">
+          <span data-i18n="liveTodayTotal">Today's Total Visits:</span>
+          <strong id="liveTodayCount" class="text-rose-700">1,284</strong>
+        </div>
+        <div class="flex items-center justify-between">
+          <span data-i18n="liveAllTimeTotal">Total People Used Till Now:</span>
+          <strong id="liveAllTimeCount" class="text-rose-600 font-extrabold text-sm">18,450+</strong>
+        </div>
+      </div>
+      <p class="text-[10px] text-slate-400 text-center">Simulated live telemetry for Round 1 static frontend mockup</p>
+    </div>
+  </div>
+
+  <div id="toastBox" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // FULL BILINGUAL DICTIONARY (ENGLISH + বাংলা)
+    // =========================================================================
+    const I18N = {
+      en: {
+        brandName: 'OushodhKhuji',
+        brandTag: 'Rural Medicine & Lab Network',
+        callDesk: 'Call Desk',
+        pilotBadge: 'Bangladesh Nationwide • Human-Verified', locModalTitle: 'Select Your Location in Bangladesh', locModalSub: 'All 8 divisions supported • Updates pharmacies, labs & map', detectGpsBtn: 'Auto-Detect My Current Location (GPS)',
+        welcomeHeading1: 'Choose how you want to use',
+        welcomeSub: 'Select your language and role below to open a clean, focused workspace.',
+        chooseLangLabel: 'Language:',
+        roleCustomerTitle: "I'm a Customer",
+        roleCustomerDesc: 'Voice search medicines, check lab test prices, track nearby pharmacies on live map.',
+        roleCustomerBtn: 'Open Customer App',
+        roleSellerTitle: "I'm a Seller (Pharmacy)",
+        roleSellerDesc: 'Update medicine stock in 15 seconds, set evening hours, and accept 15-min patient holds.',
+        roleSellerBtn: 'Open Seller Portal',
+        roleAuditorTitle: "I'm an Auditor",
+        roleAuditorDesc: 'Run physical pharmacy audits, track stipends & transit pay, or apply to join.',
+        roleAuditorBtn: 'Open Auditor Hub',
+        welcomeRecruitCta: 'Want to become a paid rural Auditor? Apply here',
+        rulesBtnLabel: '6-State Freshness & Safety Rules',
+        footerText: 'OushodhKhuji • Aethermind 2026 Static Frontend Mockup (Pre-Dec 11 Code Lock • Simulated Savar Pilot Data)',
+        rolesBack: 'Roles',
+        roleLabels: { customer: 'Customer', seller: 'Seller (Pharmacy)', auditor: 'Auditor' },
+        tabs: {
+          'customer-medicines': 'Medicines',
+          'customer-tests': 'Tests & Prices',
+          'customer-map': 'Live Map',
+          'seller-stock': 'Stock & Holds',
+          'auditor-dashboard': 'Dashboard',
+          'auditor-money': 'Money Tracker',
+          'auditor-recruit': 'Recruitment'
+        },
+        medHeading: 'Find Verified Medicine',
+        medSub: 'Type or speak in Bangla, English, or local dialect',
+        searchBtn: 'Search',
+        stopBtn: 'Stop',
+        openLateLabel: 'Open past 10 PM',
+        reqHoldBtn: 'Request 15-Min Hold',
+        callBtn: 'Call',
+        testsHeading: 'Lab Tests & Price Checker',
+        testsSub: 'Compare verified diagnostic test prices & availability in Savar',
+        mapHeading: 'Live Pharmacy & Lab Map',
+        startGps: 'Start Live GPS',
+        stopGps: 'Stop Live GPS',
+        legYou: 'Your Live GPS',
+        legVerified: 'Verified In Stock',
+        legRecheck: 'Recheck / Out',
+        legLab: 'Diagnostic Lab',
+        mapNearbyTitle: 'Tap a location to fly & draw live route',
+        sellerHeading: 'Pharmacy Quick Control',
+        sellerSub: '1-tap stock confirmation (≤15s target) & evening closing hours',
+        sellerHoldTitle: 'Incoming 15-Min Hold Requests',
+        sellerHoursTitle: 'Evening Closing Time',
+        sellerStockTitle: '1-Tap Stock Status', sellerDelTitle: 'Urgent Home Delivery Orders', sellerDelSub: 'For patients who cannot travel to the pharmacy', sellerDelToggle: 'We Offer Urgent Delivery', delModalTitle: 'Request Urgent Home Delivery', delSubmitBtn: 'Confirm Urgent Delivery Request', urgentDelBtn: 'Urgent Delivery',
+        audKpi1: "Today's Visits",
+        audKpi2: 'Needs Recheck',
+        audKpi3: 'Safety Gate',
+        audHeading: 'Physical Stock Audit',
+        audSub: 'Hub-and-Spoke cluster • Daylight safe shifts only',
+        safe1: 'Daylight safe shift (no lone after-dark)',
+        safe2: 'Supervisor check-in logged',
+        safe3: 'Pharmacy owner consent confirmed',
+        safe4: 'Zero patient / prescription photos',
+        audSubmitBtn: 'Log Immutable Physical Audit',
+        audRecheckTitle: 'Overdue (>48h) & Flagged Rechecks',
+        audStipendLbl: 'Audit Stipend',
+        audTransitLbl: 'Transit Pay',
+        audTotalLbl: 'Total Earned',
+        audGoalLbl: 'Monthly Target (70 visits • ৳8,000 stipend + transit)',
+        audLogFormTitle: 'Log Completed Shift or Transit Claim',
+        audSaveBtn: 'Record Entry',
+        audHistoryTitle: 'Payout History',
+        recBadge: 'Now Hiring Local Part-Time Auditors',
+        recHeading: 'Auditor Recruitment Dashboard',
+        recSub: 'Daylight-only shifts • Upfront bazaar transit pay • Supervisor check-ins',
+        recPaySub: 'Part-time + Transit',
+        recFormTitle: 'Apply to Become a Field Auditor',
+        recSubmitBtn: 'Submit Auditor Application',
+        recPipeTitle: 'Applicant Pipeline',
+        chatTitle: 'Khuji AI Helper',
+        chatSub: 'Where to get what • 16 FAQs',
+        callModalTitle: '1-Tap Assisted Call Desk',
+        callModalDesc: 'No mobile data pack or using a feature phone? Call our local operator to check verified stock and nearby open pharmacies over voice or SMS.',
+        simCallBtn: 'Simulate 1-Tap Call', liveUsersModalTitle: 'Live App Activity', liveUsersNowSub: 'People actively using OushodhKhuji right now', liveCustLbl: 'Customers', liveSellLbl: 'Pharmacies', liveAudLbl: 'Auditors', liveTodayTotal: "Today's Total Visits:", liveAllTimeTotal: 'Total People Used Till Now:',
+        statuses: {
+          'Field Verified': 'Field Verified',
+          'Pharmacist Confirmed': 'Pharmacist Confirmed',
+          'Needs Recheck': 'Needs Recheck',
+          'Unavailable': 'Unavailable',
+          'Reservation Requested': 'Reservation Requested',
+          'Reservation Confirmed': 'Reservation Confirmed'
+        }
+      },
+      bn: {
+        brandName: 'ওষুধখুঁজি',
+        brandTag: 'গ্রামীণ ওষুধ ও ল্যাব নেটওয়ার্ক',
+        callDesk: 'কল ডেস্ক',
+        pilotBadge: 'সারা বাংলাদেশ • মানব-যাচাইকৃত', locModalTitle: 'বাংলাদেশে আপনার লোকেশন নির্বাচন করুন', locModalSub: '৮টি বিভাগ সমর্থিত • ফার্মেসি, ল্যাব ও ম্যাপ আপডেট হবে', detectGpsBtn: 'আমার বর্তমান লোকেশন শনাক্ত করুন (GPS)',
+        welcomeHeading1: 'কীভাবে ব্যবহার করবেন',
+        welcomeSub: 'আপনার ভাষা এবং ভূমিকা বেছে নিন — সহজ ও পরিচ্ছন্ন ইন্টারফেস খুলবে।',
+        chooseLangLabel: 'ভাষা:',
+        roleCustomerTitle: 'আমি একজন গ্রাহক',
+        roleCustomerDesc: 'ভয়েস সার্চে ওষুধ খুঁজুন, ল্যাব টেস্টের দাম দেখুন এবং লাইভ ম্যাপে ফার্মেসি ট্র্যাক করুন।',
+        roleCustomerBtn: 'গ্রাহক অ্যাপ খুলুন',
+        roleSellerTitle: 'আমি একজন বিক্রেতা (ফার্মেসি)',
+        roleSellerDesc: '১৫ সেকেন্ডে ওষুধের স্টক আপডেট করুন, রাতের সময় সেট করুন এবং ১৫-মি. হোল্ড গ্রহণ করুন।',
+        roleSellerBtn: 'বিক্রেতা পোর্টাল খুলুন',
+        roleAuditorTitle: 'আমি একজন অডিটর',
+        roleAuditorDesc: 'সরেজমিনে ফার্মেসি অডিট করুন, সম্মানী ও যাতায়াত হিসাব রাখুন অথবা আবেদন করুন।',
+        roleAuditorBtn: 'অডিটর হাব খুলুন',
+        welcomeRecruitCta: 'গ্রামীণ ফিল্ড অডিটর হিসেবে যোগ দিতে চান? আবেদন করুন',
+        rulesBtnLabel: '৬-ধাপ স্টক ও নিরাপত্তা নিয়মাবলী',
+        footerText: 'ওষুধখুঁজি • Aethermind 2026 স্ট্যাটিক ফ্রন্টএন্ড মকআপ (সাভার পাইলট ডেমো ডেটা)',
+        rolesBack: 'ভূমিকা',
+        roleLabels: { customer: 'গ্রাহক', seller: 'বিক্রেতা (ফার্মেসি)', auditor: 'অডিটর' },
+        tabs: {
+          'customer-medicines': 'ওষুধ খুঁজুন',
+          'customer-tests': 'টেস্ট ও দাম',
+          'customer-map': 'লাইভ ম্যাপ',
+          'seller-stock': 'স্টক ও হোল্ড',
+          'auditor-dashboard': 'ড্যাশবোর্ড',
+          'auditor-money': 'টাকার হিসাব',
+          'auditor-recruit': 'নিয়োগ'
+        },
+        medHeading: 'যাচাইকৃত ওষুধ খুঁজুন',
+        medSub: 'বাংলা, ইংরেজি বা আঞ্চলিক ভাষায় লিখুন বা মুখে বলুন',
+        searchBtn: 'খুঁজুন',
+        stopBtn: 'থামুন',
+        openLateLabel: 'রাত ১০টার পর খোলা',
+        reqHoldBtn: '১৫-মি. হোল্ড অনুরোধ',
+        callBtn: 'কল',
+        testsHeading: 'ল্যাব টেস্ট ও দাম যাচাই',
+        testsSub: 'সাভারের ডায়াগনস্টিক সেন্টারে টেস্টের দাম ও সময় তুলনা করুন',
+        mapHeading: 'লাইভ ফার্মেসি ও ল্যাব ম্যাপ',
+        startGps: 'লাইভ জিপিএস চালু',
+        stopGps: 'জিপিএস বন্ধ',
+        legYou: 'আপনার লাইভ অবস্থান',
+        legVerified: 'স্টক নিশ্চিত',
+        legRecheck: 'পুনরায় যাচাই / নেই',
+        legLab: 'ডায়াগনস্টিক ল্যাব',
+        mapNearbyTitle: 'রুট ও দূরত্ব দেখতে যেকোনো লোকেশনে ট্যাপ করুন',
+        sellerHeading: 'ফার্মেসি কুইক কন্ট্রোল',
+        sellerSub: '১-ট্যাপে স্টক নিশ্চিত করুন (≤১৫ সেকেন্ড) ও রাতের সময় আপডেট করুন',
+        sellerHoldTitle: 'আসন্ন ১৫-মিনিট হোল্ড অনুরোধ',
+        sellerHoursTitle: 'রাতের বন্ধের সময়',
+        sellerStockTitle: '১-ট্যাপ স্টক স্ট্যাটাস', sellerDelTitle: 'জরুরি হোম ডেলিভারি অর্ডার', sellerDelSub: 'যে রোগীরা ফার্মেসিতে আসতে পারবেন না তাদের জন্য', sellerDelToggle: 'জরুরি ডেলিভারি চালু আছে', delModalTitle: 'জরুরি হোম ডেলিভারি অনুরোধ', delSubmitBtn: 'জরুরি ডেলিভারি নিশ্চিত করুন', urgentDelBtn: 'জরুরি ডেলিভারি',
+        audKpi1: 'আজকের ভিজিট',
+        audKpi2: 'পুনরায় যাচাই',
+        audKpi3: 'নিরাপত্তা যাচাই',
+        audHeading: 'সরেজমিন স্টক অডিট',
+        audSub: 'হাব-অ্যান্ড-স্পোক ক্লাস্টার • শুধুমাত্র দিনের নিরাপদ শিফট',
+        safe1: 'দিনের নিরাপদ শিফট (রাতে একা কাজ নয়)',
+        safe2: 'সুপারভাইজার চেক-ইন সম্পন্ন',
+        safe3: 'ফার্মেসি মালিকের সম্মতি গৃহীত',
+        safe4: 'রোগী বা প্রেসক্রিপশনের কোনো ছবি নয়',
+        audSubmitBtn: 'অডিট লগ জমা দিন',
+        audRecheckTitle: 'মেয়াদোত্তীর্ণ (>৪৮ ঘণ্টা) ও ফ্ল্যাগকৃত তালিকা',
+        audStipendLbl: 'অডিট সম্মানী',
+        audTransitLbl: 'যাতায়াত ভাতা',
+        audTotalLbl: 'মোট আয়',
+        audGoalLbl: 'মাসিক লক্ষ্য (৭০ ভিজিট • ৳৮,০০০ সম্মানী + যাতায়াত)',
+        audLogFormTitle: 'সম্পন্ন শিফট বা যাতায়াত খরচ যোগ করুন',
+        audSaveBtn: 'হিসাব সংরক্ষণ করুন',
+        audHistoryTitle: 'পেমেন্ট ইতিহাস',
+        recBadge: 'স্থানীয় পার্ট-টাইম অডিটর নিয়োগ চলছে',
+        recHeading: 'অডিটর নিয়োগ ড্যাশবোর্ড',
+        recSub: 'দিনের শিফট • অগ্রিম যাতায়াত ভাতা • সুপারভাইজার নিরাপত্তা চেক-ইন',
+        recPaySub: 'পার্ট-টাইম + যাতায়াত',
+        recFormTitle: 'ফিল্ড অডিটর হিসেবে আবেদন করুন',
+        recSubmitBtn: 'আবেদন জমা দিন',
+        recPipeTitle: 'আবেদনকারীদের তালিকা',
+        chatTitle: 'খুঁজি এআই সহায়ক',
+        chatSub: 'কোথায় কী পাবেন • ১৬টি প্রশ্নোত্তর',
+        callModalTitle: '১-ট্যাপ অ্যাসিস্টেড কল ডেস্ক',
+        callModalDesc: 'ইন্টারনেট প্যাক নেই বা বাটন ফোন ব্যবহার করছেন? আমাদের কল ডেস্কে ফোন করে কাছের খোলা ফার্মেসি ও ওষুধের তথ্য জেনে নিন।',
+        simCallBtn: 'ডেমো কল করুন', liveUsersModalTitle: 'লাইভ ব্যবহারকারী পরিসংখ্যান', liveUsersNowSub: 'জন এখন সক্রিয়ভাবে ওষুধখুঁজি ব্যবহার করছেন', liveCustLbl: 'গ্রাহক', liveSellLbl: 'ফার্মেসি', liveAudLbl: 'অডিটর', liveTodayTotal: 'আজকের মোট ভিজিট:', liveAllTimeTotal: 'এখন পর্যন্ত মোট ব্যবহারকারী:',
+        statuses: {
+          'Field Verified': 'ফিল্ড যাচাইকৃত',
+          'Pharmacist Confirmed': 'ফার্মাসিস্ট নিশ্চিত',
+          'Needs Recheck': 'পুনরায় যাচাই প্রয়োজন',
+          'Unavailable': 'স্টক নেই',
+          'Reservation Requested': 'হোল্ড অনুরোধকৃত',
+          'Reservation Confirmed': 'হোল্ড নিশ্চিত'
+        }
+      }
+    };
+
+    // =========================================================================
+    // RESEARCHED EXPANDED FAQS (16 GROUNDED BANGLADESH HEALTHCARE FAQS)
+    // =========================================================================
+    const FAQS = [
+      { cat: 'Medicine', q_en: 'Where can I get Napa 500 mg right now?', q_bn: 'এখন Napa 500 mg কোথায় পাবো?', a_en: 'Napa 500 mg Tablet is currently Pharmacist Confirmed at Savar Sadar Model Pharmacy (0.8 km, open till 11 PM) and Field Verified at Bazaar Road Medicine Corner (1.4 km).', a_bn: 'Napa 500 mg ট্যাবলেট বর্তমানে সাভার সদর মডেল ফার্মেসিতে (০.৮ কিমি, রাত ১১টা পর্যন্ত খোলা) ফার্মাসিস্ট নিশ্চিত আছে।', kw: ['napa', 'paracetamol', 'নাপা'] },
+      { cat: 'Medicine', q_en: 'How does the 15-minute hold work?', q_bn: '১৫-মিনিটের হোল্ড কীভাবে কাজ করে?', a_en: 'Tap "Request 15-Min Hold" on a pharmacy card. Status shows "Waiting for pharmacist acceptance" (not held yet). Once the pharmacist taps Accept, a live 15-minute countdown starts.', a_bn: 'ফার্মেসি কার্ডে "১৫-মি. হোল্ড অনুরোধ" চাপুন। ফার্মাসিস্ট গ্রহণ করলে সবুজ ব্যাজ ও ১৫ মিনিটের লাইভ কাউন্টডাউন শুরু হবে।', kw: ['hold', '15', 'reserv', 'হোল্ড'] },
+      { cat: 'Medicine', q_en: 'What do the 6 freshness statuses mean?', q_bn: '৬টি স্ট্যাটাসের অর্থ কী?', a_en: 'Field Verified = physical audit time; Pharmacist Confirmed = direct shop confirmation; Needs Recheck = >48h old or flagged (never assume in stock); Unavailable = out of stock; Reservation Requested/Confirmed = 15-min hold states.', a_bn: 'ফিল্ড যাচাইকৃত = সরেজমিন অডিট; ফার্মাসিস্ট নিশ্চিত = দোকানের সরাসরি তথ্য; পুনরায় যাচাই = ৪৮ ঘণ্টার বেশি পুরনো; স্টক নেই = আউট অফ স্টক।', kw: ['status', 'fresh', '48', 'recheck', 'স্ট্যাটাস'] },
+      { cat: 'Medicine', q_en: 'Can I use OushodhKhuji without mobile data?', q_bn: 'ইন্টারনেট ছাড়া কি ওষুধ খোঁজা যাবে?', a_en: 'Yes! Tap the "Call Desk" button (+880 1700-000-040) for assisted voice search. Our operator checks verified stock and reads out the nearest open licensed pharmacy.', a_bn: 'হ্যাঁ! "কল ডেস্ক" (+880 1700-000-040)-এ ফোন করলে অপারেটর কাছের খোলা ফার্মেসি ও ওষুধের স্টক জানিয়ে দেবেন।', kw: ['internet', 'data', 'call', 'phone', 'ইন্টারনেট', 'কল'] },
+      { cat: 'Medicine', q_en: 'Is OushodhKhuji free for patients?', q_bn: 'গ্রাহকদের জন্য কি এটি ফ্রি?', a_en: 'Yes, the Patient Access Network (medicine search, voice search, lab price checker, and live map) is 100% free for patients.', a_bn: 'হ্যাঁ, গ্রাহকদের জন্য ওষুধ খোঁজা, ভয়েস সার্চ, ল্যাব টেস্টের দাম ও ম্যাপ সম্পূর্ণ ফ্রি।', kw: ['free', 'cost', 'fee', 'ফ্রি', 'টাকা'] },
+      { cat: 'Safety', q_en: 'Do I need a prescription for antibiotics?', q_bn: 'অ্যান্টিবায়োটিকের জন্য কি প্রেসক্রিপশন লাগবে?', a_en: 'Yes. Under Sections 40(d) and 45(1) of the Drugs & Cosmetics Act 2023, antibiotics cannot be dispensed without a valid physician prescription and licensed pharmacist oversight. Antibiotics are excluded from public browse lists.', a_bn: 'হ্যাঁ, ওষুধ ও কসমেটিকস আইন ২০২৩ (ধারা ৪০(ঘ) ও ৪৫(১)) অনুযায়ী ডাক্তারের প্রেসক্রিপশন ছাড়া অ্যান্টিবায়োটিক বিক্রি সম্পূর্ণ নিষিদ্ধ।', kw: ['antibiotic', 'azithro', 'prescription', 'rx', 'প্রেসক্রিপশন', 'অ্যান্টিবায়োটিক'] },
+      { cat: 'Safety', q_en: 'Can I buy OTC medicines without a prescription?', q_bn: 'সাধারণ ওটিসি ওষুধ কি প্রেসক্রিপশন ছাড়া পাওয়া যায়?', a_en: 'Yes, DGDA-approved over-the-counter (OTC) essentials like Paracetamol (Napa) and Oral Rehydration Salt (Orsaline-N) can be purchased without a prescription.', a_bn: 'হ্যাঁ, ডিজিডিএ অনুমোদিত সাধারণ ওটিসি ওষুধ যেমন প্যারাসিটামল (নাপা) ও ওরস্যালাইন প্রেসক্রিপশন ছাড়াই কেনা যায়।', kw: ['otc', 'orsaline', 'without prescription'] },
+      { cat: 'Safety', q_en: 'Why is Insulin excluded from the MVP?', q_bn: 'ইনসুলিন কেন এখন তালিকায় নেই?', a_en: 'Insulin and cold-chain biologics require strict refrigeration and backup power. OushodhKhuji excludes cold-chain items until independent refrigeration verification is established.', a_bn: 'ইনসুলিনের জন্য নিরবচ্ছিন্ন ফ্রিজিং ও ব্যাকআপ বিদ্যুৎ প্রয়োজন। স্বাধীন কোল্ড-চেইন যাচাই চালু না হওয়া পর্যন্ত এটি এমভিপি-র বাইরে রাখা হয়েছে।', kw: ['insulin', 'cold', 'fridge', 'ইনসুলিন'] },
+      { cat: 'Safety', q_en: 'What is a DGDA Model Pharmacy vs Model Medicine Shop?', q_bn: 'ডিজিডিএ মডেল ফার্মেসি ও মডেল মেডিসিন শপের পার্থক্য কী?', a_en: 'Under DGDA 2024 guidelines, a Model Pharmacy (Level I) has ≥300 sq ft, AC, refrigerator, and a Grade-A graduate pharmacist; a Model Medicine Shop (Level II) has ≥120 sq ft and at least a Grade-C pharmacy technician. Unlicensed shops are excluded.', a_bn: 'মডেল ফার্মেসি (লেভেল-১)-এ এসি, ফ্রিজ ও এ-গ্রেড গ্র্যাজুয়েট ফার্মাসিস্ট থাকেন; মডেল মেডিসিন শপ (লেভেল-২)-এ অন্তত সি-গ্রেড ফার্মেসি টেকনিশিয়ান থাকেন।', kw: ['dgda', 'model', 'license', 'level', 'মডেল', 'লাইসেন্স'] },
+      { cat: 'Safety', q_en: 'Can the app suggest medicine for fever or symptoms?', q_bn: 'জ্বর বা উপসর্গ বললে কি অ্যাপ ওষুধ বলে দেবে?', a_en: 'No. OushodhKhuji strictly prohibits symptom-based prescribing or autonomous generic substitution. Always consult a registered doctor and search the exact prescribed brand/strength.', a_bn: 'না। উপসর্গ শুনে ওষুধের পরামর্শ দেওয়া বা নিজে থেকে ব্র্যান্ড বদলানো সম্পূর্ণ নিষিদ্ধ। ডাক্তারের পরামর্শ অনুযায়ী সঠিক ওষুধ খুঁজুন।', kw: ['symptom', 'fever', 'jor', 'substitute', 'জ্বর', 'উপসর্গ'] },
+      { cat: 'Safety', q_en: 'Does OushodhKhuji store my prescription photos?', q_bn: 'অ্যাপ কি আমার প্রেসক্রিপশনের ছবি সংরক্ষণ করে?', a_en: 'No. To protect patient privacy, OushodhKhuji does not collect or store identifiable patient prescription photographs in the MVP. Show your prescription directly to the licensed pharmacist.', a_bn: 'না। রোগীর গোপনীয়তা রক্ষায় আমরা কোনো প্রেসক্রিপশনের ছবি সংগ্রহ বা সংরক্ষণ করি না। ফার্মেসিতে সরাসরি প্রেসক্রিপশন দেখান।', kw: ['photo', 'privacy', 'upload', 'ছবি'] },
+      { cat: 'Tests', q_en: 'How much is a Dengue NS1 or CBC test in Savar?', q_bn: 'সাভারে ডেঙ্গু এনএস১ বা সিবিসি টেস্টের দাম কত?', a_en: 'In our Savar pilot listings, Dengue NS1 Antigen is ৳350 (Enam Diagnostic Wing, 2h report) and CBC is ৳450 (Savar Popular Diagnostic, 4h report). Open "Tests & Prices" to compare.', a_bn: 'ডেঙ্গু এনএস১ অ্যান্টিজেন ৳৩৫০ (এনাম ডায়াগনস্টিক, ২ ঘণ্টায় রিপোর্ট) এবং সিবিসি ৳৪৫০ (পপুলার ডায়াগনস্টিক, ৪ ঘণ্টায় রিপোর্ট)।', kw: ['dengue', 'cbc', 'test', 'price', 'lab', 'ডেঙ্গু', 'টেস্ট', 'দাম'] },
+      { cat: 'Tests', q_en: 'Is home sample collection available for blood tests?', q_bn: 'রক্ত পরীক্ষার জন্য কি বাসা থেকে স্যাম্পল নেওয়া হয়?', a_en: 'Yes! Look for the "Home Sample" badge in the Tests & Prices tab—available for CBC, Dengue NS1, Fasting Blood Sugar, Lipid Profile, and TSH.', a_bn: 'হ্যাঁ! "টেস্ট ও দাম" ট্যাবে "Home Sample" ব্যাজযুক্ত ল্যাবগুলো বাসা থেকে স্যাম্পল সংগ্রহ করে।', kw: ['home', 'sample', 'blood', 'বাসা', 'রক্ত'] },
+      { cat: 'Work', q_en: 'How can a pharmacy join OushodhKhuji?', q_bn: 'একটি ফার্মেসি কীভাবে ওষুধখুঁজিে যুক্ত হবে?', a_en: 'Any shop with a valid DGDA retail drug licence can join by signing our 6-point Pharmacy Participation Agreement. Individual shop identities are never sold—only anonymized upazila aggregates are shared.', a_bn: 'বৈধ ডিজিডিএ ড্রাগ লাইসেন্সধারী যেকোনো ফার্মেসি ৬-দফা সম্মতিপত্রে স্বাক্ষর করে যুক্ত হতে পারে। ব্যক্তিগত দোকানের তথ্য কখনো প্রকাশ করা হয় না।', kw: ['pharmacy', 'seller', 'join', 'shop', 'ফার্মেসি', 'বিক্রেতা'] },
+      { cat: 'Work', q_en: 'How do I become a paid rural Field Auditor?', q_bn: 'ফিল্ড অডিটর হিসেবে কীভাবে আবেদন করবো?', a_en: 'Go to Auditor → Recruitment to apply. Part-time auditors earn ৳8,000/mo plus upfront bazaar transit reimbursement on safe daylight-only shifts with supervisor check-ins.', a_bn: 'অডিটর → নিয়োগ ট্যাবে গিয়ে আবেদন করুন। পার্ট-টাইম অডিটররা দিনের নিরাপদ শিফটে মাসে ৳৮,০০০ সম্মানী ও অগ্রিম যাতায়াত ভাতা পান।', kw: ['auditor', 'job', 'apply', 'recruit', 'stipend', 'অডিটর', 'নিয়োগ', 'চাকরি'] },
+      { cat: 'Work', q_en: 'How does the Live Map & GPS route tracker work?', q_bn: 'লাইভ ম্যাপ ও জিপিএস রুট কীভাবে কাজ করে?', a_en: 'Open Customer → Live Map, tap "Start Live GPS", and tap any green pharmacy pin or pink lab pin to draw the route and see walking/rickshaw ETA.', a_bn: 'গ্রাহক → লাইভ ম্যাপে গিয়ে "লাইভ জিপিএস চালু" চাপুন এবং যেকোনো পিনে ট্যাপ করে দূরত্ব ও রিকশা/হাঁটার সময় দেখুন।', kw: ['map', 'gps', 'route', 'location', 'ম্যাপ', 'লোকেশন'] }
+    ];
+
+
+    // Verified Bangladesh 8 Divisions & Cities/Upazilas (Real Coordinates)
+    const BD_LOCATIONS = [
+      { id: 'savar', div: 'Dhaka', divBn: 'ঢাকা', name: 'Savar', nameBn: 'সাভার', lat: 23.8482, lng: 90.2577, code: 'DHK' },
+      { id: 'dhaka', div: 'Dhaka', divBn: 'ঢাকা', name: 'Dhaka Sadar', nameBn: 'ঢাকা সদর', lat: 23.7289, lng: 90.3944, code: 'DHK' },
+      { id: 'gazipur', div: 'Dhaka', divBn: 'ঢাকা', name: 'Gazipur', nameBn: 'গাজীপুর', lat: 23.9889, lng: 90.3750, code: 'GZP' },
+      { id: 'narayanganj', div: 'Dhaka', divBn: 'ঢাকা', name: 'Narayanganj', nameBn: 'নারায়ণগঞ্জ', lat: 23.6167, lng: 90.5000, code: 'NRG' },
+      { id: 'rajshahi', div: 'Rajshahi', divBn: 'রাজশাহী', name: 'Rajshahi Sadar', nameBn: 'রাজশাহী সদর', lat: 24.3667, lng: 88.6000, code: 'RAJ' },
+      { id: 'sirajganj', div: 'Rajshahi', divBn: 'রাজশাহী', name: 'Sirajganj', nameBn: 'সিরাজগঞ্জ', lat: 24.4500, lng: 89.7167, code: 'SRJ' },
+      { id: 'sherpur-bog', div: 'Rajshahi', divBn: 'রাজশাহী', name: 'Sherpur (Bogura)', nameBn: 'শেরপুর (বগুড়া)', lat: 24.6650, lng: 89.4190, code: 'BOG' },
+      { id: 'chattogram', div: 'Chattogram', divBn: 'চট্টগ্রাম', name: 'Chattogram Sadar', nameBn: 'চট্টগ্রাম সদর', lat: 22.3350, lng: 91.8325, code: 'CTG' },
+      { id: 'cumilla', div: 'Chattogram', divBn: 'চট্টগ্রাম', name: 'Cumilla', nameBn: 'কুমিল্লা', lat: 23.4500, lng: 91.2000, code: 'CML' },
+      { id: 'hathazari', div: 'Chattogram', divBn: 'চট্টগ্রাম', name: 'Hathazari', nameBn: 'হাটহাজারী', lat: 22.5577, lng: 91.8439, code: 'CTG' },
+      { id: 'khulna', div: 'Khulna', divBn: 'খুলনা', name: 'Khulna Sadar', nameBn: 'খুলনা সদর', lat: 22.8167, lng: 89.5500, code: 'KHL' },
+      { id: 'bagerhat', div: 'Khulna', divBn: 'খুলনা', name: 'Bagerhat Sadar', nameBn: 'বাগেরহাট সদর', lat: 22.6505, lng: 89.8032, code: 'BGH' },
+      { id: 'sylhet', div: 'Sylhet', divBn: 'সিলেট', name: 'Sylhet Sadar', nameBn: 'সিলেট সদর', lat: 24.9000, lng: 91.8667, code: 'SYL' },
+      { id: 'barishal', div: 'Barishal', divBn: 'বরিশাল', name: 'Barishal Sadar', nameBn: 'বরিশাল সদর', lat: 22.7000, lng: 90.3667, code: 'BAR' },
+      { id: 'bhola', div: 'Barishal', divBn: 'বরিশাল', name: 'Bhola Sadar', nameBn: 'ভোলা সদর', lat: 22.6780, lng: 90.6068, code: 'BHL' },
+      { id: 'rangpur', div: 'Rangpur', divBn: 'রংপুর', name: 'Rangpur Sadar', nameBn: 'রংপুর সদর', lat: 25.7500, lng: 89.2444, code: 'RNG' },
+      { id: 'dinajpur', div: 'Rangpur', divBn: 'রংপুর', name: 'Phulbari (Dinajpur)', nameBn: 'ফুলবাড়ী (দিনাজপুর)', lat: 25.4961, lng: 88.9728, code: 'DNJ' },
+      { id: 'mymensingh', div: 'Mymensingh', divBn: 'ময়মনসিংহ', name: 'Mymensingh Sadar', nameBn: 'ময়মনসিংহ সদর', lat: 24.7500, lng: 90.4167, code: 'MYM' },
+      { id: 'trishal', div: 'Mymensingh', divBn: 'ময়মনসিংহ', name: 'Trishal', nameBn: 'ত্রিশাল', lat: 24.6304, lng: 90.4001, code: 'MYM' }
+    ];
+
+    const CATALOGUE = [
+      { id: 'napa-500', brand: 'Napa', generic: 'Paracetamol', strength: '500 mg', form: 'Tablet', pack: '10s', rx: false, abx: false, aliases: ['napa 500', 'napa tablet', 'নাপা ৫০০', 'paracetamol 500', 'koidde faimu', 'koin paiyumu'] },
+      { id: 'napa-ext', brand: 'Napa Extend', generic: 'Paracetamol', strength: '665 mg', form: 'Tablet', pack: '10s', rx: false, abx: false, aliases: ['napa extend', 'napa 665'] },
+      { id: 'napa-syr', brand: 'Napa', generic: 'Paracetamol', strength: '120 mg/5ml', form: 'Syrup', pack: '60ml', rx: false, abx: false, aliases: ['napa syrup', 'napa 120'] },
+      { id: 'seclo-20', brand: 'Seclo', generic: 'Omeprazole', strength: '20 mg', form: 'Capsule', pack: '10s', rx: false, abx: false, aliases: ['seclo', 'seclo 20', 'সেকলো', 'omeprazole'] },
+      { id: 'orsaline-n', brand: 'Orsaline-N', generic: 'ORS', strength: '10.25 g', form: 'Sachet', pack: '1 pc', rx: false, abx: false, aliases: ['orsaline', 'ors', 'saline', 'স্যালাইন'] },
+      { id: 'monas-10', brand: 'Monas', generic: 'Montelukast', strength: '10 mg', form: 'Tablet', pack: '10s', rx: true, abx: false, aliases: ['monas', 'monas 10', 'মোনাস'] },
+      { id: 'azithro-500', brand: 'Zimax', generic: 'Azithromycin', strength: '500 mg', form: 'Tablet', pack: '6s', rx: true, abx: true, aliases: ['azithromycin', 'zimax', 'অ্যাজিথ্রোমাইসিন'] }
+    ];
+
+    const PHARMACIES = [
+      { id: 'ph-1', deliveryCapable: true, deliveryFee: 40, name: 'Savar Sadar Model Pharmacy', area: 'Savar Bazaar Road', km: 0.8, lat: 23.8583, lng: 90.2667, tier: 'Tier A: Sadar Hub', dgda: 'Model Pharmacy (Level I)', lic: 'DHK-MP-1042', close: '11:00 PM', close24: 23, phone: '+880 1711-204101' },
+      { id: 'ph-2', deliveryCapable: true, deliveryFee: 40, name: 'Bazaar Road Medicine Corner', area: 'Savar Bus Stand', km: 1.4, lat: 23.8515, lng: 90.2580, tier: 'Tier A: Sadar Hub', dgda: 'Model Medicine Shop (Level II)', lic: 'DHK-MMS-2189', close: '10:30 PM', close24: 22.5, phone: '+880 1711-204102' },
+      { id: 'ph-3', deliveryCapable: true, deliveryFee: 50, name: 'Ashulia Union Drug House', area: 'Ashulia Crossing', km: 3.1, lat: 23.8810, lng: 90.2740, tier: 'Tier B: Union Hub', dgda: 'Model Medicine Shop (Level II)', lic: 'DHK-MMS-3094', close: '10:00 PM', close24: 22, phone: '+880 1711-204103' },
+      { id: 'ph-4', deliveryCapable: false, deliveryFee: 50, name: 'Hemayetpur Central Pharmacy', area: 'Hemayetpur Bazaar', km: 4.6, lat: 23.8120, lng: 90.2690, tier: 'Tier B: Union Hub', dgda: 'Standard Licensed Retail Shop', lic: 'DHK-RL-4412', close: '9:30 PM', close24: 21.5, phone: '+880 1711-204104' },
+      { id: 'ph-5', deliveryCapable: false, deliveryFee: 60, name: 'Bank Town Health Care', area: 'Bank Town Market', km: 5.9, lat: 23.8360, lng: 90.2520, tier: 'Tier C: Peripheral', dgda: 'Standard Licensed Retail Shop', lic: 'DHK-RL-5820', close: '9:00 PM', close24: 21, phone: '+880 1711-204105' }
+    ];
+
+    const LAB_TESTS = [
+      { id: 't1', name: 'Complete Blood Count (CBC)', cat: 'Blood', lab: 'Savar Popular Diagnostic', area: 'Savar Bus Stand', price: 450, home: true, report: '4h', available: true, lat: 23.8540, lng: 90.2620, phone: '+880 1712-300101' },
+      { id: 't2', name: 'Dengue NS1 Antigen', cat: 'Fever', lab: 'Enam Diagnostic Wing', area: 'Savar Sadar', price: 350, home: true, report: '2h', available: true, lat: 23.8615, lng: 90.2695, phone: '+880 1712-300102' },
+      { id: 't3', name: 'Fasting Blood Sugar (FBS)', cat: 'Blood', lab: 'Ashulia Health Lab', area: 'Ashulia Bazaar', price: 180, home: true, report: '2h', available: true, lat: 23.8760, lng: 90.2710, phone: '+880 1712-300103' },
+      { id: 't4', name: 'Lipid Profile (Cholesterol)', cat: 'Heart', lab: 'Savar Popular Diagnostic', area: 'Savar Bus Stand', price: 950, home: true, report: '6h', available: true, lat: 23.8540, lng: 90.2620, phone: '+880 1712-300101' },
+      { id: 't5', name: 'Digital Chest X-Ray (PA)', cat: 'Imaging', lab: 'Savar Care Imaging', area: 'Thana Stand', price: 550, home: false, report: '1h', available: true, lat: 23.8470, lng: 90.2540, phone: '+880 1712-300104' },
+      { id: 't6', name: '12-Lead ECG', cat: 'Heart', lab: 'Enam Diagnostic Wing', area: 'Savar Sadar', price: 300, home: false, report: '30m', available: true, lat: 23.8615, lng: 90.2695, phone: '+880 1712-300102' },
+      { id: 't7', name: 'Thyroid Profile (TSH)', cat: 'Blood', lab: 'Hemayetpur Lab Point', area: 'Hemayetpur', price: 700, home: true, report: '24h', available: false, lat: 23.8160, lng: 90.2650, phone: '+880 1712-300105' }
+    ];
+
+    const DIALECT_SAMPLES = {
+      'bn-BD': 'নাপা ৫০০ ট্যাবলেট কোথায় পাবো?',
+      'en-US': 'Napa 500 tablet near me',
+      'ctg': 'Napa 500 tablet koidde faimu? (Chittagonian)',
+      'syl': 'Napa 500 tablet koin paiyumu? (Sylheti)',
+      'raj': 'Napa 500 tablet kon dokane pabo? (Rajshahi)',
+      'bar': 'Seclo 20 capsule kothay paomu? (Barishali)',
+      'noa': 'Orsaline-N kothay paimu? (Noakhali)'
+    };
+
+    // Note: Seller money tracker removed per user request!
+    const ROLE_TABS = {
+      customer: [
+        { id: 'customer-medicines', icon: 'pill' },
+        { id: 'customer-tests', icon: 'flask-conical' },
+        { id: 'customer-map', icon: 'map-pin' }
+      ],
+      seller: [
+        { id: 'seller-stock', icon: 'store' }
+      ],
+      auditor: [
+        { id: 'auditor-dashboard', icon: 'clipboard-check' },
+        { id: 'auditor-money', icon: 'wallet' },
+        { id: 'auditor-recruit', icon: 'user-plus' }
+      ]
+    };
+
+    const state = {
+      lang: 'en',
+      selectedLocId: 'savar',
+      selectedDivision: 'Dhaka',
+      role: null,
+      subTab: null,
+      rawQuery: 'Napa 500 tablet kothay pabo?',
+      selectedSkuId: 'napa-500',
+      lateOnly: false,
+      testCategory: 'All',
+      testQuery: '',
+      sellerShopId: 'ph-1',
+      auditorShopId: 'ph-3',
+      auditorBands: {},
+      inventory: {},
+      userCoords: [23.8560, 90.2635],
+      gpsTracking: false,
+      gpsTimer: null,
+      mapFilter: 'all',
+      mapSkuId: 'napa-500',
+      selectedRouteDest: null,
+      leafletMap: null,
+      mapLayerGroup: null,
+      routeLayer: null,
+      voiceRec: null,
+      chatMode: 'chat',
+      faqCat: 'All',
+      auditorTxs: [
+        { id: 1, note: 'Savar Sadar 8-shop physical audits', amount: 2400, kind: 'stipend', date: 'Dec 5' },
+        { id: 2, note: 'Upfront bazaar CNG/rickshaw transit', amount: 650, kind: 'transit', date: 'Dec 5' },
+        { id: 3, note: 'Ashulia Union Hub 6-shop audits', amount: 1800, kind: 'stipend', date: 'Dec 3' }
+      ],
+      applicants: [
+        { name: 'Tasnim Akter', area: 'Savar Sadar', phone: '+880 1721-908112', status: 'Safety Training' },
+        { name: 'Mahmudul Hasan', area: 'Ashulia', phone: '+880 1819-443210', status: 'Interview Scheduled' },
+        { name: 'Nusrat Jahan', area: 'Dhamrai', phone: '+880 1911-776543', status: 'Under Review' }
+      ],
+      pendingDeliveryTarget: null,
+      urgentDeliveries: [],
+      chatHistory: []
+    };
+
+    function t(key) {
+      return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
+    }
+
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function seedInventory() {
+      const preset = [
+        ['ph-1', 'napa-500', 'Pharmacist Confirmed', 'Adequate (10+)', '1.5h ago', null],
+        ['ph-2', 'napa-500', 'Field Verified', 'Adequate (10+)', '5h ago', null],
+        ['ph-3', 'napa-500', 'Needs Recheck', 'Low (1–9)', '52h ago', 'Stale (>48h)'],
+        ['ph-4', 'napa-500', 'Unavailable', 'Out of Stock', '3h ago', null],
+        ['ph-5', 'napa-500', 'Field Verified', 'Low (1–9)', '14h ago', null]
+      ];
+      PHARMACIES.forEach((ph, pi) => {
+        CATALOGUE.forEach((sku, si) => {
+          const statuses = ['Field Verified', 'Pharmacist Confirmed', 'Field Verified', 'Unavailable', 'Needs Recheck'];
+          const st = statuses[(pi + si) % statuses.length];
+          state.inventory[`${ph.id}::${sku.id}`] = {
+            pharmacyId: ph.id, skuId: sku.id, status: st,
+            band: st === 'Unavailable' ? 'Out of Stock' : 'Adequate (10+)',
+            timeLabel: st === 'Needs Recheck' ? '50h ago' : `${(pi + 1) * 2}h ago`,
+            reason: st === 'Needs Recheck' ? 'Stale (>48h)' : null,
+            holdExpiresAt: null
+          };
+        });
+      });
+      preset.forEach(([phId, skuId, st, band, timeLabel, reason]) => {
+        state.inventory[`${phId}::${skuId}`] = { pharmacyId: phId, skuId, status: st, band, timeLabel, reason, holdExpiresAt: null };
+      });
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto px-4 py-2.5 rounded-full bg-rose-950 text-white text-xs font-semibold shadow-xl border border-pink-400/40 anim-up';
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); }, 3000);
+    }
+
+    // =========================================================================
+    // LANGUAGE ENGINE (EN / বাংলা)
+    // =========================================================================
+    function applyLanguage(lang) {
+      state.lang = lang;
+      document.documentElement.lang = lang;
+
+      // Update static data-i18n nodes
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.dataset.i18n;
+        const val = t(key);
+        if (typeof val === 'string') el.textContent = val;
+      });
+
+      // Style language toggle pills
+      document.querySelectorAll('.lang-pill, .lang-btn-big').forEach(btn => {
+        if (btn.dataset.setLang === lang) {
+          btn.classList.add('bg-gradient-to-r', 'from-red-600', 'to-pink-600', 'text-white', 'shadow-xs');
+          btn.classList.remove('text-rose-800', 'hover:bg-pink-50');
+        } else {
+          btn.classList.remove('bg-gradient-to-r', 'from-red-600', 'to-pink-600', 'text-white', 'shadow-xs');
+          btn.classList.add('text-rose-800', 'hover:bg-pink-50');
+        }
+      });
+
+      // Update placeholders & chat toggle
+      document.getElementById('medSearchInput').placeholder = lang === 'bn' ? 'ওষুধের নাম লিখুন বা মাইকে বলুন...' : 'Search medicine or tap mic...';
+      document.getElementById('testSearchInput').placeholder = lang === 'bn' ? 'সিবিসি, ডেঙ্গু, ব্লাড সুগার, এক্স-রে খুঁজুন...' : 'Search CBC, Dengue NS1, Blood Sugar, X-Ray...';
+      document.getElementById('chatInput').placeholder = lang === 'bn' ? 'ওষুধ, টেস্ট বা হোল্ড সম্পর্কে জিজ্ঞাসা করুন...' : 'Ask anything about medicines, labs, holds...';
+      updateChatModeToggleLabel();
+
+      // Reset initial welcome bot message if only 1 greeting exists
+      if (state.chatHistory.length <= 1) {
+        state.chatHistory = [{
+          from: 'bot',
+          text: lang === 'bn'
+            ? 'আসসালামু আলাইকুম! আমি খুঁজি এআই সহায়ক। কোথায় কোন ওষুধ পাবেন, ল্যাব টেস্টের দাম কত, বা ১৫-মি. হোল্ড কীভাবে কাজ করে—জিজ্ঞাসা করুন!'
+            : 'Assalamu Alaikum! I am Khuji AI Helper. Ask me where to get a medicine, check lab test prices, or browse our 16 FAQs!'
+        }];
+      }
+
+      const locNow = getActiveLocation();
+      const locLbl = lang === 'bn' ? `${locNow.nameBn}, ${locNow.divBn}` : `${locNow.name}, ${locNow.div}`;
+      document.querySelectorAll('.active-loc-label').forEach(el => { el.textContent = locLbl; });
+      if (state.role) {
+        document.getElementById('workspaceRoleBadge').textContent = I18N[lang].roleLabels[state.role];
+        renderNavTabs();
+        reRenderActiveSubTab();
+      }
+      updateLiveUsersUI();
+      renderChat();
+      renderFaqBrowser();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // TREE NAVIGATION
+    // =========================================================================
+    function enterRole(role, initialSubTab = null) {
+      state.role = role;
+      document.getElementById('screen-welcome').classList.add('hidden');
+      document.getElementById('screen-workspace').classList.remove('hidden');
+      document.getElementById('workspaceRoleBadge').textContent = I18N[state.lang].roleLabels[role];
+
+      const tabs = ROLE_TABS[role];
+      switchSubTab(initialSubTab || tabs[0].id);
+    }
+
+    function backToRoles() {
+      stopGpsTracking();
+      state.role = null;
+      document.getElementById('screen-workspace').classList.add('hidden');
+      document.getElementById('screen-welcome').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderNavTabs() {
+      const tabs = ROLE_TABS[state.role] || [];
+      const desktopNav = document.getElementById('desktopSubTabs');
+      const mobileNav = document.getElementById('mobileBottomTabs');
+
+      if (tabs.length <= 1) {
+        desktopNav.classList.add('md:hidden');
+        mobileNav.classList.add('hidden');
+      } else {
+        desktopNav.classList.remove('md:hidden');
+        mobileNav.classList.remove('hidden');
+      }
+
+      desktopNav.innerHTML = tabs.map(tb => `
+        <button type="button" data-subtab="${tb.id}" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-1.5 ${state.subTab === tb.id ? 'subtab-active' : 'subtab-idle'}">
+          <i data-lucide="${tb.icon}" class="w-3.5 h-3.5"></i> ${I18N[state.lang].tabs[tb.id]}
+        </button>`).join('');
+
+      mobileNav.innerHTML = tabs.map(tb => `
+        <button type="button" data-subtab="${tb.id}" class="flex-1 py-1.5 flex flex-col items-center justify-center gap-0.5 rounded-2xl transition ${state.subTab === tb.id ? 'text-rose-600 bg-pink-50/90 font-bold' : 'text-slate-500 font-medium'}">
+          <i data-lucide="${tb.icon}" class="w-5 h-5"></i>
+          <span class="text-[10px]">${I18N[state.lang].tabs[tb.id]}</span>
+        </button>`).join('');
+
+      document.querySelectorAll('[data-subtab]').forEach(btn => {
+        btn.addEventListener('click', () => switchSubTab(btn.dataset.subtab));
+      });
+    }
+
+    function reRenderActiveSubTab() {
+      const id = state.subTab;
+      if (id === 'customer-medicines') renderCustomerMedicines();
+      if (id === 'customer-tests') renderCustomerTests();
+      if (id === 'customer-map') renderLiveMap();
+      if (id === 'seller-stock') renderSellerStock();
+      if (id === 'auditor-dashboard') renderAuditorDashboard();
+      if (id === 'auditor-money') renderAuditorMoney();
+      if (id === 'auditor-recruit') renderAuditorRecruit();
+    }
+
+    function switchSubTab(tabId) {
+      if (state.subTab === 'customer-map' && tabId !== 'customer-map') stopGpsTracking();
+      state.subTab = tabId;
+      document.querySelectorAll('.sub-view').forEach(s => s.classList.add('hidden'));
+      const active = document.getElementById(`sub-${tabId}`);
+      if (active) active.classList.remove('hidden');
+      renderNavTabs();
+      reRenderActiveSubTab();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // CUSTOMER 1: MEDICINES + VOICE SEARCH
+    // =========================================================================
+    function normalizeQuery(raw) {
+      const q = (raw || '').trim();
+      const lower = q.toLowerCase();
+      if (!q) return { type: 'empty' };
+      const symptoms = ['jor', 'fever', 'kashi', 'cough', 'ki khabo', 'headache', 'betha', 'জ্বর'];
+      if (symptoms.some(s => lower.includes(s)) && !CATALOGUE.some(c => lower.includes(c.brand.toLowerCase()))) return { type: 'symptom', raw: q };
+      if (lower.includes('insulin') || lower.includes('ইনসুলিন')) return { type: 'coldchain', raw: q };
+      if (lower === 'napa' || lower === 'নাপা') return { type: 'ambiguous', raw: q, candidates: CATALOGUE.filter(c => c.brand.toLowerCase().startsWith('napa')) };
+      for (const item of CATALOGUE) {
+        if (item.aliases.some(a => lower.includes(a.toLowerCase()))) return { type: 'exact', raw: q, sku: item };
+      }
+      return { type: 'notfound', raw: q };
+    }
+
+    function statusStyle(rec) {
+      const lbl = I18N[state.lang].statuses[rec.status] || rec.status;
+      switch (rec.status) {
+        case 'Field Verified': return { lbl, cls: 'bg-emerald-50 text-emerald-800 border-emerald-200', note: state.lang === 'bn' ? `সরেজমিন অডিট: ${rec.timeLabel}` : `Physical audit: ${rec.timeLabel} (not live shelf guarantee)` };
+        case 'Pharmacist Confirmed': return { lbl, cls: 'bg-pink-50 text-rose-800 border-pink-200', note: state.lang === 'bn' ? `ফার্মাসিস্ট নিশ্চিত: ${rec.timeLabel}` : `Pharmacist confirmed: ${rec.timeLabel}` };
+        case 'Needs Recheck': return { lbl, cls: 'bg-amber-50 text-amber-800 border-amber-200', note: state.lang === 'bn' ? '৪৮ ঘণ্টার বেশি পুরনো — কল করে নিশ্চিত হোন' : `${rec.reason || 'Stale >48h'} — Do not assume in stock` };
+        case 'Unavailable': return { lbl, cls: 'bg-rose-50 text-rose-700 border-rose-200', note: state.lang === 'bn' ? `স্টক নেই (${rec.timeLabel})` : `Confirmed out of stock (${rec.timeLabel})` };
+        case 'Reservation Requested': return { lbl, cls: 'bg-fuchsia-50 text-fuchsia-800 border-fuchsia-200', note: state.lang === 'bn' ? 'ফার্মাসিস্টের অনুমোদনের অপেক্ষায়' : 'Waiting for pharmacist acceptance' };
+        case 'Reservation Confirmed': {
+          const rem = rec.holdExpiresAt ? Math.max(0, Math.floor((rec.holdExpiresAt - Date.now()) / 1000)) : 0;
+          const m = String(Math.floor(rem / 60)).padStart(2, '0');
+          const s = String(rem % 60).padStart(2, '0');
+          return { lbl, cls: 'bg-green-600 text-white border-green-700', note: state.lang === 'bn' ? `হোল্ড নিশ্চিত • বাকি ${m}:${s}` : `Hold confirmed • ${m}:${s} left` };
+        }
+        default: return { lbl, cls: 'bg-slate-100 text-slate-700 border-slate-200', note: '' };
+      }
+    }
+
+    function renderCustomerMedicines() {
+      const outcome = normalizeQuery(state.rawQuery);
+      const normEl = document.getElementById('medNormBanner');
+      const disEl = document.getElementById('medDisambigBox');
+      const wrapEl = document.getElementById('medResultsWrap');
+      disEl.classList.add('hidden');
+      disEl.innerHTML = '';
+
+      if (outcome.type === 'symptom') {
+        normEl.innerHTML = `<div class="rounded-2xl bg-red-50 border border-red-200 p-4 text-xs text-red-900"><strong>${state.lang === 'bn' ? 'নিরাপত্তা সতর্কতা:' : 'Clinical Safety Guardrail:'}</strong> ${state.lang === 'bn' ? 'উপসর্গ শুনে ওষুধের পরামর্শ দেওয়া হয় না। অনুগ্রহ করে ডাক্তারের প্রেসক্রাইব করা সঠিক ওষুধের নাম খুঁজুন।' : `OushodhKhuji cannot recommend medicines from symptoms ("${outcome.raw}"). Please consult a physician or search an exact prescribed medicine.`}</div>`;
+        wrapEl.classList.add('hidden');
+        return;
+      }
+      if (outcome.type === 'coldchain') {
+        normEl.innerHTML = `<div class="rounded-2xl bg-pink-50 border border-pink-200 p-4 text-xs text-rose-900"><strong>${state.lang === 'bn' ? 'কোল্ড-চেইন ব্যতিক্রম:' : 'Cold-Chain Excluded:'}</strong> ${state.lang === 'bn' ? 'স্বাধীন ফ্রিজিং যাচাই চালু না হওয়া পর্যন্ত ইনসুলিন এই তালিকার বাইরে।' : 'Insulin and biologics remain excluded until independent refrigeration verification is established.'}</div>`;
+        wrapEl.classList.add('hidden');
+        return;
+      }
+      if (outcome.type === 'ambiguous') {
+        normEl.innerHTML = `<div class="rounded-2xl bg-amber-50 border border-amber-200 p-4 text-xs text-amber-900"><strong>${state.lang === 'bn' ? 'সঠিক মাত্রা নির্বাচন করুন:' : 'Select Exact Strength:'}</strong> "${outcome.raw}"</div>`;
+        disEl.classList.remove('hidden');
+        disEl.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">${outcome.candidates.map(c => `
+          <button type="button" data-pick-sku="${c.id}" class="text-left p-3.5 rounded-2xl bg-white border border-pink-200 hover:border-rose-500 transition">
+            <div class="font-bold text-sm text-slate-900">${c.brand} ${c.strength}</div>
+            <div class="text-xs text-slate-500">${c.form} • ${c.pack}</div>
+          </button>`).join('')}</div>`;
+        disEl.querySelectorAll('[data-pick-sku]').forEach(b => b.addEventListener('click', () => {
+          const sku = CATALOGUE.find(c => c.id === b.dataset.pickSku);
+          state.rawQuery = `${sku.brand} ${sku.strength} ${sku.form}`;
+          document.getElementById('medSearchInput').value = state.rawQuery;
+          renderCustomerMedicines();
+          if (window.lucide) lucide.createIcons();
+        }));
+        wrapEl.classList.add('hidden');
+        return;
+      }
+      if (outcome.type === 'notfound' || outcome.type === 'empty') {
+        normEl.innerHTML = `<div class="rounded-2xl bg-white border border-pink-200 p-4 text-xs text-slate-600">${state.lang === 'bn' ? 'তালিকায় সঠিক মিল পাওয়া যায়নি। Napa 500 বা Seclo 20 চেষ্টা করুন।' : `No exact match in the Critical 40 catalogue for "${outcome.raw || ''}".`}</div>`;
+        wrapEl.classList.add('hidden');
+        return;
+      }
+
+      const sku = outcome.sku;
+      state.selectedSkuId = sku.id;
+      wrapEl.classList.remove('hidden');
+
+      normEl.innerHTML = `
+        <div class="rounded-2xl bg-white border border-pink-200 p-3.5 text-xs flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-pink-100 text-rose-800 font-bold">${state.lang === 'bn' ? 'সঠিক মিল' : 'Exact Match'}</span>
+            <strong class="text-slate-900 text-sm">${sku.brand} ${sku.strength} ${sku.form}</strong>
+            <span class="text-slate-500">(${sku.generic})</span>
+          </div>
+          ${sku.abx ? `<div class="w-full mt-1 p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-900"><strong>${state.lang === 'bn' ? 'অ্যান্টিবায়োটিক সতর্কতা (ধারা ৪০(ঘ) ও ৪৫(১)):' : 'Rx Antibiotic Warning (Sec. 40(d) & 45(1)):'}</strong> ${state.lang === 'bn' ? 'বৈধ ডাক্তারের প্রেসক্রিপশন ও লাইসেন্সধারী ফার্মাসিস্টের যাচাই বাধ্যতামূলক।' : 'Valid physician prescription & licensed pharmacist verification mandatory.'}</div>` : ''}
+        </div>`;
+
+      document.getElementById('medResultsTitle').textContent = state.lang === 'bn' ? `${sku.brand} ${sku.strength}-এর জন্য কাছের ফার্মেসি` : `Pharmacies for ${sku.brand} ${sku.strength}`;
+      const list = PHARMACIES.filter(p => !state.lateOnly || p.close24 >= 22.5).sort((a, b) => a.km - b.km);
+      const listEl = document.getElementById('medPharmacyList');
+
+      listEl.innerHTML = list.map(ph => {
+        const key = `${ph.id}::${sku.id}`;
+        const rec = state.inventory[key];
+        const st = statusStyle(rec);
+        const canHold = !['Unavailable', 'Reservation Requested', 'Reservation Confirmed'].includes(rec.status);
+        return `
+          <div class="bg-white rounded-3xl border border-pink-200/80 p-4 shadow-2xs space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="font-bold text-slate-900 text-sm sm:text-base">${ph.name}</div>
+                <div class="text-xs text-slate-500 mt-0.5">${ph.area} • ${ph.km} km • ${state.lang === 'bn' ? 'খোলা' : 'Open till'} <strong>${ph.close}</strong></div>
+                <div class="text-[11px] text-rose-700 font-medium mt-0.5">${ph.dgda} • Lic: ${ph.lic}</div>
+              </div>
+              <span class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full border ${st.cls}">${st.lbl}</span>
+            </div>
+            <div class="text-[11px] text-slate-600 bg-rose-50/50 rounded-xl px-3 py-1.5">${st.note}</div>
+            ${ph.deliveryCapable ? `<div class="inline-flex items-center gap-1.5 text-[11px] font-bold text-rose-700 bg-rose-50 border border-pink-200 px-2.5 py-1 rounded-full"><i data-lucide="bike" class="w-3.5 h-3.5"></i> ${state.lang === 'bn' ? 'জরুরি হোম ডেলিভারি উপলব্ধ (~২৫-৪০ মি. • ৳' + ph.deliveryFee + ')' : 'Urgent Delivery Capable (~25–40m • ৳' + ph.deliveryFee + ')'}</div>` : ''}
+            <div class="flex flex-wrap items-center gap-2">
+              ${canHold ? `<button type="button" data-hold="${key}" class="flex-1 min-w-[125px] py-2.5 px-3 rounded-2xl bg-gradient-to-r from-red-600 to-pink-600 text-white text-xs font-bold shadow-xs">${t('reqHoldBtn')}</button>`
+                : `<button type="button" disabled class="flex-1 min-w-[125px] py-2.5 px-3 rounded-2xl bg-slate-100 text-slate-400 text-xs font-bold">${st.lbl}</button>`}
+              ${ph.deliveryCapable && rec.status !== 'Unavailable' ? `<button type="button" data-urgent-del="${ph.id}" data-urgent-sku="${sku.id}" class="flex-1 min-w-[125px] py-2.5 px-3 rounded-2xl bg-white hover:bg-rose-50 text-rose-700 border-2 border-rose-500 text-xs font-bold transition inline-flex items-center justify-center gap-1.5"><i data-lucide="bike" class="w-3.5 h-3.5"></i> ${t('urgentDelBtn')}</button>` : ''}
+              <button type="button" data-call="${ph.name}" class="px-3.5 py-2.5 rounded-2xl bg-pink-50 hover:bg-pink-100 text-rose-800 text-xs font-bold">${t('callBtn')}</button>
+              <button type="button" data-flag="${key}" class="px-3 py-2.5 rounded-2xl border border-pink-200 text-slate-500 hover:text-amber-700 text-xs" title="Flag"><i data-lucide="flag" class="w-3.5 h-3.5"></i></button>
+            </div>
+          </div>`;
+      }).join('');
+
+      listEl.querySelectorAll('[data-hold]').forEach(b => b.addEventListener('click', () => {
+        state.inventory[b.dataset.hold].status = 'Reservation Requested';
+        renderCustomerMedicines();
+        if (window.lucide) lucide.createIcons();
+        showToast(state.lang === 'bn' ? '১৫-মি. হোল্ড অনুরোধ পাঠানো হয়েছে!' : '15-min hold requested! Switch to Seller role to accept.');
+      }));
+      listEl.querySelectorAll('[data-call]').forEach(b => b.addEventListener('click', () => showToast(`Calling ${b.dataset.call} (Demo)...`)));
+      renderCustomerDeliveryTracker();
+      listEl.querySelectorAll('[data-urgent-del]').forEach(b => b.addEventListener('click', () => {
+        const ph = PHARMACIES.find(p => p.id === b.dataset.urgentDel);
+        const s = CATALOGUE.find(c => c.id === b.dataset.urgentSku);
+        state.pendingDeliveryTarget = { ph, sku: s };
+        document.getElementById('delModalSubtitle').textContent = `${s.brand} ${s.strength} • ${ph.name}`;
+        const loc = getActiveLocation();
+        document.getElementById('delAddress').value = `${loc.name}, ${loc.div}`;
+        document.getElementById('urgentDeliveryModal').classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+      }));
+      listEl.querySelectorAll('[data-flag]').forEach(b => b.addEventListener('click', () => {
+        const rec = state.inventory[b.dataset.flag];
+        rec.status = 'Needs Recheck';
+        rec.reason = 'Patient flagged mismatch';
+        renderCustomerMedicines();
+        if (window.lucide) lucide.createIcons();
+        showToast(state.lang === 'bn' ? 'পুনরায় যাচাইয়ের জন্য ফ্ল্যাগ করা হয়েছে।' : 'Flagged as Needs Recheck for Field Auditors.');
+      }));
+    }
+
+    function startVoiceSearch() {
+      const dialect = document.getElementById('voiceDialectSelect').value;
+      const bar = document.getElementById('voiceListeningBar');
+      const title = document.getElementById('voiceStatusTitle');
+      const sub = document.getElementById('voiceStatusSub');
+      bar.classList.remove('hidden');
+
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SpeechRec && (dialect === 'bn-BD' || dialect === 'en-US')) {
+        try {
+          const rec = new SpeechRec();
+          state.voiceRec = rec;
+          rec.lang = dialect;
+          rec.interimResults = false;
+          title.textContent = dialect === 'bn-BD' ? 'শুনছি (বাংলা)...' : 'Listening (English)...';
+          sub.textContent = state.lang === 'bn' ? 'ওষুধের নাম স্পষ্ট করে বলুন' : 'Speak clearly';
+          let got = false;
+          rec.onresult = e => { got = true; finishVoice(e.results[0][0].transcript); };
+          rec.onerror = () => { if (!got) simulateDialectVoice(dialect); };
+          rec.onend = () => { if (!got) bar.classList.add('hidden'); };
+          rec.start();
+          return;
+        } catch (err) { simulateDialectVoice(dialect); return; }
+      }
+      simulateDialectVoice(dialect);
+    }
+
+    function simulateDialectVoice(dialect) {
+      document.getElementById('voiceStatusTitle').textContent = `Listening (${dialect.toUpperCase()} Dialect)...`;
+      document.getElementById('voiceStatusSub').textContent = state.lang === 'bn' ? 'আঞ্চলিক উচ্চারণ বিশ্লেষণ করা হচ্ছে...' : 'Normalizing regional dialect...';
+      setTimeout(() => finishVoice(DIALECT_SAMPLES[dialect] || 'Napa 500 tablet kothay pabo?'), 1000);
+    }
+
+    function finishVoice(text) {
+      document.getElementById('voiceListeningBar').classList.add('hidden');
+      document.getElementById('medSearchInput').value = text;
+      state.rawQuery = text;
+      renderCustomerMedicines();
+      if (window.lucide) lucide.createIcons();
+      showToast(`Voice: "${text}"`);
+    }
+
+    // =========================================================================
+    // CUSTOMER 2: TESTS & PRICES
+    // =========================================================================
+    function renderCustomerTests() {
+      const cats = ['All', 'Blood', 'Fever', 'Heart', 'Imaging'];
+      const chipWrap = document.getElementById('testCategoryChips');
+      chipWrap.innerHTML = cats.map(c => `
+        <button type="button" data-tcat="${c}" class="shrink-0 px-3 py-2 rounded-full text-xs font-bold transition ${state.testCategory === c ? 'bg-rose-600 text-white' : 'bg-pink-50 text-rose-800 hover:bg-pink-100'}">${c}</button>`).join('');
+      chipWrap.querySelectorAll('[data-tcat]').forEach(b => b.addEventListener('click', () => { state.testCategory = b.dataset.tcat; renderCustomerTests(); }));
+
+      const q = state.testQuery.toLowerCase();
+      const filtered = LAB_TESTS.filter(item => (state.testCategory === 'All' || item.cat === state.testCategory) && (!q || item.name.toLowerCase().includes(q) || item.lab.toLowerCase().includes(q)));
+
+      const grid = document.getElementById('testCardsGrid');
+      grid.innerHTML = filtered.map(item => `
+        <div class="bg-white rounded-3xl border border-pink-200/80 p-4 shadow-2xs flex flex-col justify-between gap-3">
+          <div class="space-y-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="font-bold text-slate-900 text-sm">${item.name}</h3>
+              <span class="text-base font-extrabold text-rose-600 shrink-0">৳${item.price}</span>
+            </div>
+            <div class="text-xs text-slate-500">${item.lab} • ${item.area}</div>
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${item.available ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}">${item.available ? (state.lang === 'bn' ? 'আজ উপলব্ধ' : 'Available Today') : (state.lang === 'bn' ? 'স্লট পূর্ণ' : 'Slot Full')}</span>
+              <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-pink-50 text-rose-800">${state.lang === 'bn' ? 'রিপোর্ট:' : 'Report:'} ${item.report}</span>
+              ${item.home ? `<span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700">${state.lang === 'bn' ? 'হোম স্যাম্পল' : 'Home Sample'}</span>` : ''}
+            </div>
+          </div>
+          <button type="button" data-book-test="${item.name} — ${item.lab}" class="w-full py-2.5 rounded-2xl ${item.available ? 'bg-gradient-to-r from-red-600 to-pink-600 text-white' : 'bg-slate-100 text-slate-400 cursor-not-allowed'} text-xs font-bold" ${item.available ? '' : 'disabled'}>
+            ${item.available ? (state.lang === 'bn' ? 'কল / স্লট বুক করুন' : 'Call / Book Test Slot') : (state.lang === 'bn' ? 'বর্তমানে উপলব্ধ নয়' : 'Currently Unavailable')}
+          </button>
+        </div>`).join('') || '<div class="col-span-full text-center text-xs text-slate-500 py-8">No tests found.</div>';
+
+      grid.querySelectorAll('[data-book-test]').forEach(b => b.addEventListener('click', () => showToast(`Booked: ${b.dataset.bookTest}`)));
+    }
+
+    // =========================================================================
+    // CUSTOMER 3: REFINED LIVE MAP (CUSTOM PINS, LIVE GPS, ROUTES & ETA)
+    // =========================================================================
+    function makePinIcon(bg, label) {
+      return L.divIcon({
+        className: '',
+        html: `<div class="custom-pin" style="width:30px;height:30px;background:${bg};">${label}</div>`,
+        iconSize: [30, 30],
+        iconAnchor: [15, 15],
+        popupAnchor: [0, -16]
+      });
+    }
+
+    function stopGpsTracking() {
+      state.gpsTracking = false;
+      if (state.gpsTimer) { clearInterval(state.gpsTimer); state.gpsTimer = null; }
+      const btnText = document.getElementById('liveTrackBtnText');
+      if (btnText) btnText.textContent = t('startGps');
+    }
+
+    function toggleGpsTracking() {
+      if (state.gpsTracking) {
+        stopGpsTracking();
+        showToast(state.lang === 'bn' ? 'লাইভ জিপিএস ট্র্যাকিং বন্ধ করা হয়েছে।' : 'Live GPS tracking paused.');
+        return;
+      }
+      state.gpsTracking = true;
+      document.getElementById('liveTrackBtnText').textContent = t('stopGps');
+
+      const startSim = () => {
+        showToast(state.lang === 'bn' ? 'লাইভ জিপিএস সক্রিয় (সাভার বাজার রোড)' : 'Live GPS active — tracking movement in Savar');
+        let step = 0;
+        state.gpsTimer = setInterval(() => {
+          step += 1;
+          state.userCoords = [23.8560 + Math.sin(step * 0.4) * 0.0014, 90.2635 + Math.cos(step * 0.4) * 0.0014];
+          renderLiveMap(false);
+        }, 2400);
+      };
+
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          pos => {
+            state.userCoords = [pos.coords.latitude, pos.coords.longitude];
+            if (state.leafletMap) state.leafletMap.flyTo(state.userCoords, 14);
+            renderLiveMap(false);
+            showToast('Locked onto your live GPS coordinates!');
+          },
+          () => startSim(),
+          { timeout: 3000 }
+        );
+      } else {
+        startSim();
+      }
+    }
+
+    function selectMapDestination(dest) {
+      state.selectedRouteDest = dest;
+      if (state.leafletMap) {
+        state.leafletMap.flyTo([dest.lat, dest.lng], 15, { duration: 0.7 });
+      }
+      drawRouteAndBanner();
+    }
+
+    function drawRouteAndBanner() {
+      const banner = document.getElementById('mapRouteBanner');
+      if (state.routeLayer && state.leafletMap) {
+        state.leafletMap.removeLayer(state.routeLayer);
+        state.routeLayer = null;
+      }
+      const dest = state.selectedRouteDest;
+      if (!dest) {
+        banner.classList.add('hidden');
+        return;
+      }
+
+      const distKm = haversineKm(state.userCoords[0], state.userCoords[1], dest.lat, dest.lng);
+      const walkMins = Math.max(2, Math.round(distKm * 12));
+      const rickMins = Math.max(1, Math.round(distKm * 4.5));
+
+      banner.classList.remove('hidden');
+      document.getElementById('routeDestName').textContent = `${dest.name} (${dest.badge})`;
+      document.getElementById('routeMetrics').textContent = state.lang === 'bn'
+        ? `দূরত্ব: ${distKm.toFixed(2)} কিমি • রিকশা/সিএনজি ~${rickMins} মি. • হেঁটে ~${walkMins} মি.`
+        : `Distance: ${distKm.toFixed(2)} km • Rickshaw/CNG ~${rickMins} min • Walk ~${walkMins} min`;
+
+      const holdBtn = document.getElementById('routeHoldBtn');
+      if (dest.type === 'pharmacy' && dest.canHold) {
+        holdBtn.classList.remove('hidden');
+        holdBtn.onclick = () => {
+          state.inventory[`${dest.id}::${state.mapSkuId}`].status = 'Reservation Requested';
+          renderLiveMap(false);
+          showToast(state.lang === 'bn' ? '১৫-মি. হোল্ড অনুরোধ পাঠানো হয়েছে!' : '15-min hold requested from Live Map!');
+        };
+      } else {
+        holdBtn.classList.add('hidden');
+      }
+      document.getElementById('routeCallBtn').onclick = () => showToast(`Calling ${dest.name} (${dest.phone})...`);
+
+      if (state.leafletMap && window.L) {
+        state.routeLayer = L.polyline([state.userCoords, [dest.lat, dest.lng]], {
+          color: '#e11d48', weight: 4, dashArray: '8, 8', opacity: 0.9
+        }).addTo(state.leafletMap);
+      }
+    }
+
+    function renderLiveMap(recenter = true) {
+      const container = document.getElementById('liveLeafletMap');
+      if (!state.leafletMap && window.L) {
+        state.leafletMap = L.map(container).setView(state.userCoords, 13);
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+          attribution: 'Tiles &copy; Esri', maxZoom: 18
+        }).addTo(state.leafletMap);
+        state.mapLayerGroup = L.layerGroup().addTo(state.leafletMap);
+      }
+      if (!state.leafletMap) return;
+      if (recenter) setTimeout(() => state.leafletMap.invalidateSize(), 120);
+
+      // Filter pills
+      const filters = [
+        { id: 'all', en: 'All Locations', bn: 'সব লোকেশন' },
+        { id: 'verified', en: 'Verified In Stock', bn: 'স্টক নিশ্চিত' },
+        { id: 'late', en: 'Open Past 10 PM', bn: 'রাত ১০টার পর খোলা' },
+        { id: 'lab', en: 'Diagnostic Labs', bn: 'ডায়াগনস্টিক ল্যাব' }
+      ];
+      const pillWrap = document.getElementById('mapFilterPills');
+      pillWrap.innerHTML = filters.map(f => `
+        <button type="button" data-mfilt="${f.id}" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition ${state.mapFilter === f.id ? 'bg-rose-600 text-white' : 'bg-pink-50 text-rose-800 hover:bg-pink-100'}">${state.lang === 'bn' ? f.bn : f.en}</button>`).join('');
+      pillWrap.querySelectorAll('[data-mfilt]').forEach(b => b.addEventListener('click', () => {
+        state.mapFilter = b.dataset.mfilt;
+        renderLiveMap(false);
+      }));
+
+      state.mapLayerGroup.clearLayers();
+
+      // User GPS Pin + Accuracy Circle
+      L.circle(state.userCoords, { radius: 220, color: '#e11d48', fillColor: '#fda4af', fillOpacity: 0.22, weight: 1 }).addTo(state.mapLayerGroup);
+      L.marker(state.userCoords, {
+        icon: L.divIcon({ className: '', html: '<div class="user-gps-pin"></div>', iconSize: [18, 18], iconAnchor: [9, 9] })
+      }).bindPopup(`<strong>${t('legYou')}</strong><br/>${state.userCoords[0].toFixed(4)}, ${state.userCoords[1].toFixed(4)}`).addTo(state.mapLayerGroup);
+
+      const cards = [];
+
+      // Pharmacies
+      if (state.mapFilter !== 'lab') {
+        PHARMACIES.forEach(ph => {
+          const rec = state.inventory[`${ph.id}::${state.mapSkuId}`];
+          const isOk = ['Field Verified', 'Pharmacist Confirmed', 'Reservation Confirmed'].includes(rec.status);
+          if (state.mapFilter === 'verified' && !isOk) return;
+          if (state.mapFilter === 'late' && ph.close24 < 22.5) return;
+
+          const dist = haversineKm(state.userCoords[0], state.userCoords[1], ph.lat, ph.lng);
+          const destObj = { type: 'pharmacy', id: ph.id, name: ph.name, area: ph.area, lat: ph.lat, lng: ph.lng, phone: ph.phone, badge: I18N[state.lang].statuses[rec.status], canHold: !['Unavailable', 'Reservation Requested', 'Reservation Confirmed'].includes(rec.status), dist, sub: `${ph.dgda} • ${ph.close}` };
+          cards.push(destObj);
+
+          const m = L.marker([ph.lat, ph.lng], { icon: makePinIcon(isOk ? '#059669' : '#f59e0b', '+') }).addTo(state.mapLayerGroup);
+          m.bindPopup(`<strong>${ph.name}</strong><br/>${destObj.badge}<br/>${dist.toFixed(2)} km • Open till ${ph.close}`);
+          m.on('click', () => selectMapDestination(destObj));
+        });
+      }
+
+      // Labs
+      if (state.mapFilter === 'all' || state.mapFilter === 'lab') {
+        const seenLabs = new Set();
+        LAB_TESTS.forEach(lab => {
+          if (seenLabs.has(lab.lab)) return;
+          seenLabs.add(lab.lab);
+          const dist = haversineKm(state.userCoords[0], state.userCoords[1], lab.lat, lab.lng);
+          const destObj = { type: 'lab', id: lab.id, name: lab.lab, area: lab.area, lat: lab.lat, lng: lab.lng, phone: lab.phone, badge: `৳${lab.price} (${lab.name})`, canHold: false, dist, sub: `${lab.area} • Report ${lab.report}` };
+          cards.push(destObj);
+
+          const m = L.marker([lab.lat, lab.lng], { icon: makePinIcon('#ec4899', 'L') }).addTo(state.mapLayerGroup);
+          m.bindPopup(`<strong>${lab.lab}</strong><br/>${lab.name} — <b>৳${lab.price}</b><br/>${dist.toFixed(2)} km`);
+          m.on('click', () => selectMapDestination(destObj));
+        });
+      }
+
+      cards.sort((a, b) => a.dist - b.dist);
+      const cardsEl = document.getElementById('mapSyncedCards');
+      cardsEl.innerHTML = cards.map((c, idx) => `
+        <button type="button" data-map-card="${idx}" class="text-left bg-white rounded-2xl border ${state.selectedRouteDest && state.selectedRouteDest.name === c.name ? 'border-rose-500 ring-2 ring-pink-200' : 'border-pink-200/80'} p-3.5 hover:border-rose-400 transition flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-xs sm:text-sm font-bold text-slate-900 truncate">${c.name}</div>
+            <div class="text-[11px] text-slate-500 truncate">${c.sub}</div>
+            <span class="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${c.type === 'lab' ? 'bg-pink-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'}">${c.badge}</span>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-xs font-extrabold text-rose-600">${c.dist.toFixed(1)} km</div>
+            <div class="text-[10px] text-slate-400">${state.lang === 'bn' ? 'রুট দেখুন →' : 'Route →'}</div>
+          </div>
+        </button>`).join('');
+
+      cardsEl.querySelectorAll('[data-map-card]').forEach(btn => {
+        btn.addEventListener('click', () => selectMapDestination(cards[parseInt(btn.dataset.mapCard, 10)]));
+      });
+
+      drawRouteAndBanner();
+    }
+
+    // =========================================================================
+    // SELLER: STOCK & HOLDS ONLY (NO MONEY TRACKER)
+    // =========================================================================
+
+    function renderCustomerDeliveryTracker() {
+      const wrap = document.getElementById('customerDeliveryTracker');
+      if (!wrap) return;
+      if (state.urgentDeliveries.length === 0) {
+        wrap.classList.add('hidden');
+        wrap.innerHTML = '';
+        return;
+      }
+      wrap.classList.remove('hidden');
+      const latest = state.urgentDeliveries[0];
+      const steps = ['Requested', 'Accepted & Packing', 'Out for Delivery', 'Delivered'];
+      const curIdx = steps.indexOf(latest.status);
+      wrap.innerHTML = `
+        <div class="rounded-3xl bg-gradient-to-r from-red-600 via-rose-600 to-pink-600 text-white p-4 shadow-md space-y-2.5 anim-up">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-xs font-bold">
+              <i data-lucide="bike" class="w-4 h-4"></i>
+              <span>${state.lang === 'bn' ? 'জরুরি ডেলিভারি ট্র্যাকার' : 'Urgent Delivery Live Tracker'} • ${latest.skuName}</span>
+            </div>
+            <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-white/20">${latest.status}</span>
+          </div>
+          <div class="text-xs text-pink-100">${latest.pharmacyName} → ${latest.address} (${latest.patientName})</div>
+          ${latest.status === 'Declined'
+            ? `<div class="text-xs bg-white/15 rounded-xl px-3 py-2">${state.lang === 'bn' ? 'ফার্মেসি ডেলিভারি বাতিল করেছে — অনুগ্রহ করে অন্য ফার্মেসি বেছে নিন।' : 'Pharmacy could not dispatch — please try another nearby capable pharmacy.'}</div>`
+            : `<div class="grid grid-cols-4 gap-1.5 pt-1">
+                ${steps.map((st, idx) => `
+                  <div class="text-center">
+                    <div class="h-1.5 rounded-full ${idx <= curIdx ? 'bg-white' : 'bg-white/30'}"></div>
+                    <div class="text-[10px] mt-1 ${idx <= curIdx ? 'text-white font-bold' : 'text-pink-200'} truncate">${st}</div>
+                  </div>`).join('')}
+              </div>`}
+        </div>`;
+    }
+
+    function renderSellerStock() {
+      const sel = document.getElementById('sellerShopSelect');
+      sel.innerHTML = PHARMACIES.map(p => `<option value="${p.id}" ${p.id === state.sellerShopId ? 'selected' : ''}>${p.name}</option>`).join('');
+      const shop = PHARMACIES.find(p => p.id === state.sellerShopId);
+
+      const pending = Object.values(state.inventory).filter(r => r.pharmacyId === shop.id && r.status === 'Reservation Requested');
+      document.getElementById('sellerPendingBadge').textContent = pending.length;
+      const qEl = document.getElementById('sellerHoldQueue');
+      qEl.innerHTML = pending.length === 0
+        ? `<div class="text-xs text-slate-500 text-center py-3">${state.lang === 'bn' ? 'কোনো পেন্ডিং হোল্ড অনুরোধ নেই।' : 'No pending 15-min holds right now.'}</div>`
+        : pending.map(rec => {
+            const sku = CATALOGUE.find(c => c.id === rec.skuId);
+            const k = `${rec.pharmacyId}::${rec.skuId}`;
+            return `<div class="p-3 rounded-2xl bg-pink-50 border border-pink-200 flex items-center justify-between gap-2">
+              <div class="text-xs"><strong>${sku.brand} ${sku.strength}</strong><div class="text-rose-700">${state.lang === 'bn' ? '১৫-মি. হোল্ড অনুরোধ' : '15-min hold requested'}</div></div>
+              <div class="flex gap-1.5">
+                <button type="button" data-acc="${k}" class="px-3 py-1.5 rounded-xl bg-green-600 text-white text-xs font-bold">${state.lang === 'bn' ? 'গ্রহণ' : 'Accept'}</button>
+                <button type="button" data-rej="${k}" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold">${state.lang === 'bn' ? 'বাতিল' : 'Reject'}</button>
+              </div>
+            </div>`;
+          }).join('');
+
+      qEl.querySelectorAll('[data-acc]').forEach(b => b.addEventListener('click', () => {
+        const rec = state.inventory[b.dataset.acc];
+        rec.status = 'Reservation Confirmed';
+        rec.holdExpiresAt = Date.now() + 15 * 60 * 1000;
+        renderSellerStock();
+        showToast(state.lang === 'bn' ? 'হোল্ড গ্রহণ করা হয়েছে! ১৫-মি. টাইমার চালু।' : 'Hold accepted! 15-min countdown started.');
+      }));
+      qEl.querySelectorAll('[data-rej]').forEach(b => b.addEventListener('click', () => {
+        state.inventory[b.dataset.rej].status = 'Unavailable';
+        renderSellerStock();
+        showToast(state.lang === 'bn' ? 'হোল্ড বাতিল করা হয়েছে।' : 'Hold rejected and marked Unavailable.');
+      }));
+
+      // Urgent Delivery Capability Toggle & Dispatch Queue
+      const capToggle = document.getElementById('sellerDeliveryCapableToggle');
+      if (capToggle) {
+        capToggle.checked = !!shop.deliveryCapable;
+        capToggle.onchange = () => {
+          shop.deliveryCapable = capToggle.checked;
+          showToast(shop.deliveryCapable ? 'Urgent Home Delivery enabled for customers!' : 'Urgent Home Delivery turned OFF.');
+        };
+      }
+      const delOrders = state.urgentDeliveries.filter(d => d.pharmacyId === shop.id);
+      const delBadge = document.getElementById('sellerDelCountBadge');
+      if (delBadge) delBadge.textContent = delOrders.length;
+      const delQ = document.getElementById('sellerDeliveryQueue');
+      if (delQ) {
+        delQ.innerHTML = delOrders.length === 0
+          ? `<div class="text-xs text-slate-500 text-center py-3">${state.lang === 'bn' ? 'কোনো জরুরি ডেলিভারি অর্ডার নেই।' : 'No urgent delivery requests yet. Customers can request from the Medicines tab.'}</div>`
+          : delOrders.map(d => `
+            <div class="p-3.5 rounded-2xl bg-rose-50/70 border border-pink-200 space-y-2">
+              <div class="flex items-start justify-between gap-2 text-xs">
+                <div>
+                  <div class="font-extrabold text-slate-900">${d.skuName} <span class="text-rose-600">(৳${d.fee} fee)</span></div>
+                  <div class="text-slate-700 font-medium">${d.patientName} • ${d.phone}</div>
+                  <div class="text-slate-500 text-[11px]">${d.address}${d.note ? ' • ' + d.note : ''}</div>
+                </div>
+                <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-pink-300 text-rose-800">${d.status}</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${d.status === 'Requested' ? `
+                  <button type="button" data-del-act="Accepted & Packing" data-del-id="${d.id}" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold">Accept &amp; Pack</button>
+                  <button type="button" data-del-act="Declined" data-del-id="${d.id}" class="px-3 py-1.5 rounded-xl bg-white border border-pink-300 text-rose-700 text-xs font-bold">Decline</button>
+                ` : d.status === 'Accepted & Packing' ? `
+                  <button type="button" data-del-act="Out for Delivery" data-del-id="${d.id}" class="px-3 py-1.5 rounded-xl bg-pink-600 text-white text-xs font-bold">Dispatch Rider</button>
+                ` : d.status === 'Out for Delivery' ? `
+                  <button type="button" data-del-act="Delivered" data-del-id="${d.id}" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Mark Delivered ✓</button>
+                ` : ''}
+              </div>
+            </div>`).join('');
+
+        delQ.querySelectorAll('[data-del-act]').forEach(btn => btn.addEventListener('click', () => {
+          const order = state.urgentDeliveries.find(x => String(x.id) === btn.dataset.delId);
+          if (!order) return;
+          order.status = btn.dataset.delAct;
+          renderSellerStock();
+          showToast(`Delivery status updated: ${order.status}`);
+        }));
+      }
+
+      const hrs = [{ l: '9:30 PM', v: 21.5 }, { l: '10:00 PM', v: 22 }, { l: '10:30 PM', v: 22.5 }, { l: '11:00 PM', v: 23 }];
+      const hEl = document.getElementById('sellerHoursBtns');
+      hEl.innerHTML = hrs.map(h => `<button type="button" data-hr="${h.l}" data-hv="${h.v}" class="px-3 py-1.5 rounded-full text-xs font-bold border ${shop.close === h.l ? 'bg-rose-600 text-white border-rose-600' : 'bg-pink-50 text-rose-800 border-pink-200'}">${h.l}</button>`).join('');
+      hEl.querySelectorAll('[data-hr]').forEach(b => b.addEventListener('click', () => {
+        shop.close = b.dataset.hr;
+        shop.close24 = parseFloat(b.dataset.hv);
+        renderSellerStock();
+        showToast(`Closing time: ${shop.close}`);
+      }));
+
+      const sEl = document.getElementById('sellerStockList');
+      sEl.innerHTML = CATALOGUE.map(sku => {
+        const k = `${shop.id}::${sku.id}`;
+        const rec = state.inventory[k];
+        return `<div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div class="text-sm font-bold text-slate-900">${sku.brand} ${sku.strength} ${sku.form}</div>
+            <div class="text-[11px] text-slate-500"><strong class="text-rose-700">${I18N[state.lang].statuses[rec.status]}</strong> (${rec.timeLabel})</div>
+          </div>
+          <div class="flex gap-1.5">
+            <button type="button" data-st="${k}" data-val="Pharmacist Confirmed" class="px-3 py-1.5 rounded-xl bg-pink-50 hover:bg-rose-600 text-rose-800 hover:text-white text-xs font-bold transition">${state.lang === 'bn' ? 'স্টক আছে' : 'In Stock'}</button>
+            <button type="button" data-st="${k}" data-val="Unavailable" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-red-700 text-red-700 hover:text-white text-xs font-bold transition">${state.lang === 'bn' ? 'স্টক নেই' : 'Out'}</button>
+          </div>
+        </div>`;
+      }).join('');
+      sEl.querySelectorAll('[data-st]').forEach(b => b.addEventListener('click', () => {
+        const rec = state.inventory[b.dataset.st];
+        rec.status = b.dataset.val;
+        rec.timeLabel = 'Just now';
+        rec.reason = null;
+        document.getElementById('sellerSpeedTag').textContent = `${(2.1 + Math.random() * 3).toFixed(1)}s ✓`;
+        renderSellerStock();
+      }));
+    }
+
+    // =========================================================================
+    // AUDITOR: DASHBOARD, MONEY TRACKER & RECRUITMENT
+    // =========================================================================
+    function updateAudSafety() {
+      const boxes = Array.from(document.querySelectorAll('.aud-safety'));
+      const done = boxes.filter(b => b.checked).length;
+      document.getElementById('audKpiSafety').textContent = done === boxes.length ? (state.lang === 'bn' ? 'সম্পন্ন ✓' : 'Cleared ✓') : `${done}/4`;
+      document.getElementById('auditorSubmitBtn').disabled = done !== boxes.length;
+    }
+
+    function renderAuditorDashboard() {
+      const sel = document.getElementById('auditorShopSelect');
+      sel.innerHTML = PHARMACIES.map(p => `<option value="${p.id}" ${p.id === state.auditorShopId ? 'selected' : ''}>${p.name} (${p.tier})</option>`).join('');
+
+      const rechecks = Object.values(state.inventory).filter(r => r.status === 'Needs Recheck');
+      document.getElementById('audKpiRecheck').textContent = rechecks.length;
+
+      const listEl = document.getElementById('auditorSkuList');
+      listEl.innerHTML = CATALOGUE.slice(0, 5).map(sku => {
+        const k = `${state.auditorShopId}::${sku.id}`;
+        const cur = state.auditorBands[k] || state.inventory[k].band || 'Adequate (10+)';
+        return `<div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="text-sm font-bold text-slate-900">${sku.brand} ${sku.strength}</div>
+          <div class="flex gap-1.5">
+            ${['Adequate (10+)', 'Low (1–9)', 'Out of Stock'].map(b => `
+              <button type="button" data-ab="${k}" data-bv="${b}" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border ${cur === b ? 'bg-rose-600 text-white border-rose-600' : 'bg-pink-50 text-rose-800 border-pink-200'}">${b}</button>`).join('')}
+          </div>
+        </div>`;
+      }).join('');
+      listEl.querySelectorAll('[data-ab]').forEach(btn => btn.addEventListener('click', () => { state.auditorBands[btn.dataset.ab] = btn.dataset.bv; renderAuditorDashboard(); }));
+
+      const recEl = document.getElementById('auditorRecheckList');
+      recEl.innerHTML = rechecks.length === 0
+        ? '<div class="text-xs text-slate-500">All records fresh (&lt;48h).</div>'
+        : rechecks.map(r => {
+            const ph = PHARMACIES.find(p => p.id === r.pharmacyId);
+            const sku = CATALOGUE.find(c => c.id === r.skuId);
+            return `<div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-2 text-xs">
+              <div><strong>${ph.name}</strong> • ${sku.brand} ${sku.strength}<div class="text-amber-800">${r.reason || 'Stale >48h'}</div></div>
+              <button type="button" data-load-ph="${ph.id}" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white font-bold">${state.lang === 'bn' ? 'অডিট' : 'Audit'}</button>
+            </div>`;
+          }).join('');
+      recEl.querySelectorAll('[data-load-ph]').forEach(b => b.addEventListener('click', () => { state.auditorShopId = b.dataset.loadPh; renderAuditorDashboard(); }));
+      updateAudSafety();
+    }
+
+    function renderAuditorMoney() {
+      const stip = state.auditorTxs.filter(x => x.kind === 'stipend').reduce((a, b) => a + b.amount, 0);
+      const tran = state.auditorTxs.filter(x => x.kind === 'transit').reduce((a, b) => a + b.amount, 0);
+      const pct = Math.min(100, Math.round((stip / 8000) * 100));
+      document.getElementById('audMoneyStipend').textContent = `৳${stip.toLocaleString()}`;
+      document.getElementById('audMoneyTransit').textContent = `৳${tran.toLocaleString()}`;
+      document.getElementById('audMoneyTotal').textContent = `৳${(stip + tran).toLocaleString()}`;
+      document.getElementById('audProgressPct').textContent = `${pct}%`;
+      document.getElementById('audProgressBar').style.width = `${pct}%`;
+
+      document.getElementById('audTxList').innerHTML = state.auditorTxs.map(x => `
+        <div class="py-3 flex items-center justify-between text-xs sm:text-sm">
+          <div><div class="font-semibold text-slate-900">${x.note}</div><div class="text-[11px] text-slate-400">${x.date} • ${x.kind === 'stipend' ? 'Stipend' : 'Transit'}</div></div>
+          <span class="font-extrabold text-rose-700">+৳${x.amount.toLocaleString()}</span>
+        </div>`).join('');
+    }
+
+    function renderAuditorRecruit() {
+      document.getElementById('recruitCountBadge').textContent = `${state.applicants.length}`;
+      document.getElementById('recruitList').innerHTML = state.applicants.map(a => `
+        <div class="py-3 flex items-center justify-between text-xs sm:text-sm">
+          <div><div class="font-bold text-slate-900">${a.name}</div><div class="text-[11px] text-slate-500">${a.area} • ${a.phone}</div></div>
+          <span class="px-2.5 py-1 rounded-full bg-pink-50 text-rose-800 border border-pink-200 text-[11px] font-bold">${a.status}</span>
+        </div>`).join('');
+    }
+
+    // =========================================================================
+    // KHOJ AI HELPER + 16 RESEARCHED FAQS (CHAT & BROWSE MODES)
+    // =========================================================================
+    function updateChatModeToggleLabel() {
+      const btn = document.getElementById('chatModeToggle');
+      if (state.chatMode === 'chat') {
+        btn.textContent = state.lang === 'bn' ? '১৬টি প্রশ্নোত্তর' : 'Browse 16 FAQs';
+      } else {
+        btn.textContent = state.lang === 'bn' ? 'চ্যাটে ফিরুন' : 'Back to Chat';
+      }
+    }
+
+    function renderChat() {
+      const box = document.getElementById('chatMessages');
+      box.innerHTML = state.chatHistory.map((m, idx) => `
+        <div class="flex ${m.from === 'user' ? 'justify-end' : 'justify-start'} items-end gap-1.5">
+          ${m.from === 'bot' ? '<div class="w-6 h-6 rounded-full bg-gradient-to-br from-red-600 to-pink-500 text-white flex items-center justify-center text-[10px] font-extrabold shrink-0">K</div>' : ''}
+          <div class="max-w-[84%] space-y-1.5">
+            <div class="px-3.5 py-2.5 rounded-2xl leading-relaxed ${m.from === 'user' ? 'bg-gradient-to-r from-red-600 to-pink-600 text-white rounded-br-sm' : 'bg-white border border-pink-200 text-slate-700 rounded-bl-sm shadow-2xs'}">${m.text}</div>
+            ${m.action ? `<button type="button" data-chat-act="${idx}" class="inline-flex items-center gap-1 text-[11px] font-bold px-3 py-1 rounded-full bg-pink-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-pink-200 transition">${m.action.label} →</button>` : ''}
+          </div>
+        </div>`).join('');
+
+      box.querySelectorAll('[data-chat-act]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const msg = state.chatHistory[parseInt(btn.dataset.chatAct, 10)];
+          if (!msg || !msg.action) return;
+          const a = msg.action;
+          document.getElementById('chatDrawer').classList.add('hidden');
+          if (a.type === 'roleTab') {
+            enterRole(a.role, a.tab);
+            if (a.query) {
+              state.rawQuery = a.query;
+              document.getElementById('medSearchInput').value = a.query;
+              renderCustomerMedicines();
+              if (window.lucide) lucide.createIcons();
+            }
+          } else if (a.type === 'location') {
+            renderLocationModal();
+            document.getElementById('locationModal').classList.remove('hidden');
+          } else if (a.type === 'call') {
+            document.getElementById('callModal').classList.remove('hidden');
+          }
+        });
+      });
+
+      box.scrollTop = box.scrollHeight;
+
+      const pills = document.getElementById('chatQuickPills');
+      const quickPrompts = state.lang === 'bn'
+        ? ['কেমন আছেন?', 'এখন Napa 500 কোথায় পাবো?', 'জরুরি ডেলিভারি কীভাবে পাবো?', 'ডেঙ্গু টেস্টের দাম কত?', 'আমার ডেলিভারি স্ট্যাটাস']
+        : ['How are you?', 'Where is Napa 500?', 'Urgent delivery?', 'Dengue test price?', 'Track my delivery'];
+      pills.innerHTML = quickPrompts.map(q => `
+        <button type="button" data-qprompt="${q}" class="shrink-0 px-2.5 py-1 rounded-full bg-pink-50 hover:bg-pink-100 text-rose-800 text-[11px] font-medium transition">${q}</button>`).join('');
+      pills.querySelectorAll('[data-qprompt]').forEach(b => b.addEventListener('click', () => sendChat(b.dataset.qprompt)));
+    }
+
+    function renderFaqBrowser() {
+      const cats = ['All', 'Medicine', 'Safety', 'Tests', 'Work'];
+      const catEl = document.getElementById('faqCatTabs');
+      catEl.innerHTML = cats.map(c => `
+        <button type="button" data-fcat="${c}" class="shrink-0 px-3 py-1 rounded-full text-[11px] font-bold transition ${state.faqCat === c ? 'bg-rose-600 text-white' : 'bg-pink-50 text-rose-800 hover:bg-pink-100'}">${c}</button>`).join('');
+      catEl.querySelectorAll('[data-fcat]').forEach(b => b.addEventListener('click', () => { state.faqCat = b.dataset.fcat; renderFaqBrowser(); }));
+
+      const listEl = document.getElementById('faqAccordionList');
+      const items = FAQS.filter(f => state.faqCat === 'All' || f.cat === state.faqCat);
+      listEl.innerHTML = items.map((f, idx) => `
+        <details class="group bg-white rounded-2xl border border-pink-200/80 p-3 text-xs" ${idx === 0 ? 'open' : ''}>
+          <summary class="font-bold text-slate-900 cursor-pointer list-none flex items-center justify-between gap-2">
+            <span>${state.lang === 'bn' ? f.q_bn : f.q_en}</span>
+            <span class="text-rose-500 font-extrabold shrink-0">+</span>
+          </summary>
+          <p class="mt-2 pt-2 border-t border-pink-100 text-slate-600 leading-relaxed">${state.lang === 'bn' ? f.a_bn : f.a_en}</p>
+        </details>`).join('');
+    }
+
+    function generateSmartBotReply(rawQ) {
+      const q = rawQ.trim();
+      const lower = q.toLowerCase();
+      const isBn = state.lang === 'bn' || /[\u0980-\u09FF]/.test(q);
+      const loc = getActiveLocation();
+      const locName = isBn ? `${loc.nameBn}, ${loc.divBn}` : `${loc.name}, ${loc.div}`;
+
+      // 1. Conversational Greetings & Small Talk
+      if (/^(hi|hello|hey|yo|hii+|salam|assalamu|nomoshkar|হ্যালো|হাই|সালাম|আসসালামু)/i.test(lower) && lower.length < 32) {
+        return {
+          text: isBn
+            ? `ওয়ালাইকুম আসসালাম! 😊 আমি <strong>খুঁজি এআই</strong>। বর্তমানে আপনার লোকেশন <strong>${locName}</strong>। আজ কীভাবে সাহায্য করতে পারি—ওষুধ খোঁজা, জরুরি ডেলিভারি, নাকি ল্যাব টেস্টের দাম?`
+            : `Hello! 😊 I'm <strong>Khuji AI</strong>, your healthcare guide for <strong>${locName}</strong>. How can I help you today—finding a medicine, checking lab test prices, or arranging urgent delivery?`
+        };
+      }
+      if (/(how are you|how r u|how's it going|whats up|what's up|kemon acho|kemon achen|কেমন আছ|কেমন আছেন|ভালো আছেন)/i.test(lower)) {
+        return {
+          text: isBn
+            ? `আলহামদুলিল্লাহ, আমি বেশ ভালো আছি! 😊 আশা করি আপনি ও আপনার পরিবার সুস্থ আছেন। <strong>${locName}</strong> এলাকায় কোনো ওষুধ, টেস্ট বা ফার্মেসি খুঁজতে সাহায্য লাগলে বলুন!`
+            : `I'm doing great, thank you for asking! 😊 Hope you and your family are staying healthy. Whenever you need to check verified pharmacy stock, lab prices, or urgent delivery around <strong>${locName}</strong>, I'm right here.`
+        };
+      }
+      if (/(who are you|your name|what are you|তুমি কে|আপনি কে|তোমার নাম)/i.test(lower)) {
+        return {
+          text: isBn
+            ? `আমি <strong>খুঁজি এআই সহায়ক</strong> — ওষুধখুঁজি-এর স্মার্ট অ্যাসিস্ট্যান্ট। আমি আপনাকে লাইভ স্টক, জরুরি ডেলিভারি, ল্যাব টেস্টের দাম, ম্যাপ রুট এবং ডিজিডিএ নিয়ম বুঝতে সাহায্য করি।`
+            : `I'm <strong>Khuji AI Helper</strong>, the assistant inside OushodhKhuji! I can check live verified medicine stock, compare lab test prices, track your urgent deliveries, and answer DGDA or auditor questions.`
+        };
+      }
+      if (/^(thanks|thank you|thx|ty|ধন্যবাদ|শুক্রিয়া|ok|okay|great|cool|nice|awesome)/i.test(lower) && lower.length < 28) {
+        return {
+          text: isBn
+            ? `আপনাকে স্বাগতম! ❤️ আর কোনো সাহায্য লাগলে যেকোনো সময় জিজ্ঞাসা করবেন।`
+            : `You're very welcome! ❤️ Let me know anytime if you need help finding a pharmacy, lab test, or urgent delivery.`
+        };
+      }
+      if (/^(bye|goodbye|see ya|আল্লাহ হাফেজ|বিদায়)/i.test(lower)) {
+        return {
+          text: isBn ? `আল্লাহ হাফেজ! সুস্থ ও নিরাপদ থাকুন। ❤️` : `Take care and stay healthy! ❤️ I'm here whenever you need me.`
+        };
+      }
+
+      // 2. Emergency / Symptom Empathy + Safety Boundary
+      if (/(chest pain|breathing|unconscious|bleeding|stroke|heart attack|emergency|জরুরি অবস্থা|শ্বাসকষ্ট|বুকে ব্যথা)/i.test(lower)) {
+        return {
+          text: isBn
+            ? `🚨 এটি জরুরি মেডিকেল পরিস্থিতি হতে পারে। অনুগ্রহ করে দেরি না করে <strong>৯৯৯</strong> (জরুরি সেবা) বা <strong>১৬২৬৩</strong> (স্বাস্থ্য বাতায়ন)-এ কল করুন এবং নিকটস্থ হাসপাতালে যান।`
+            : `🚨 This sounds like a medical emergency. Please call <strong>999</strong> (Emergency) or <strong>16263</strong> (Bangladesh Health Helpline) immediately or go to the nearest hospital.`,
+          action: { type: 'call', label: isBn ? 'কল ডেস্ক দেখুন' : 'Open Call Desk' }
+        };
+      }
+      if (/(fever|headache|cough|cold|stomach|pain|sick|ill|jor|matha betha|kashi|ki khabo|জ্বর|কাশি|মাথা ব্যথা|কী খাবো)/i.test(lower) && !CATALOGUE.some(c => lower.includes(c.brand.toLowerCase()))) {
+        return {
+          text: isBn
+            ? `দুঃখিত যে আপনি অসুস্থ বোধ করছেন 💛 নিরাপত্তার কারণে আমি উপসর্গ শুনে ওষুধের পরামর্শ দিতে পারি না। অনুগ্রহ করে রেজিস্টার্ড ডাক্তারের পরামর্শ নিন—আর ডাক্তারের প্রেসক্রিপশন থাকলে ওষুধের নাম বলুন, আমি <strong>${locName}</strong>-এ স্টক খুঁজে দিচ্ছি!`
+            : `I'm sorry you're not feeling well 💛 For your safety, I can't prescribe or recommend medicines from symptoms. Please consult a licensed doctor—and if you already have a prescribed medicine name, tell me and I'll check live stock in <strong>${locName}</strong>!`,
+          action: { type: 'roleTab', role: 'customer', tab: 'customer-tests', label: isBn ? 'ল্যাব টেস্ট দেখুন' : 'Check Lab Tests' }
+        };
+      }
+
+      // 3. Live Order / Delivery / Hold Tracking
+      if (/(track|my delivery|my order|order status|where is my|আমার ডেলিভারি|ডেলিভারি স্ট্যাটাস)/i.test(lower)) {
+        if (state.urgentDeliveries.length > 0) {
+          const d = state.urgentDeliveries[0];
+          return {
+            text: isBn
+              ? `🛵 আপনার সর্বশেষ জরুরি ডেলিভারি (<strong>${d.skuName}</strong> — ${d.pharmacyName}) বর্তমানে <strong>${d.status}</strong> অবস্থায় আছে।`
+              : `🛵 Your latest urgent delivery (<strong>${d.skuName}</strong> from ${d.pharmacyName}) is currently <strong>${d.status}</strong>.`,
+            action: { type: 'roleTab', role: 'customer', tab: 'customer-medicines', label: isBn ? 'লাইভ ট্র্যাকার দেখুন' : 'View Live Tracker' }
+          };
+        }
+        return {
+          text: isBn
+            ? `আপনার এখনো কোনো সক্রিয় জরুরি ডেলিভারি অর্ডার নেই। ওষুধ খুঁজে "জরুরি ডেলিভারি" বাটনে চাপলেই লাইভ ট্র্যাকার চালু হবে!`
+            : `You don't have an active urgent delivery yet. Search any medicine and tap <strong>Urgent Delivery</strong> on a capable pharmacy to start live tracking!`,
+          action: { type: 'roleTab', role: 'customer', tab: 'customer-medicines', label: isBn ? 'ওষুধ খুঁজুন' : 'Find Medicines' }
+        };
+      }
+
+      // 4. Urgent Home Delivery Questions (Live capability check!)
+      if (/(urgent|delivery|deliver|home delivery|cannot come|can't come|rider|ডেলিভারি|বাসায়)/i.test(lower)) {
+        const capable = PHARMACIES.filter(p => p.deliveryCapable);
+        const names = capable.map(p => `${p.name} (৳${p.deliveryFee})`).join(', ');
+        return {
+          text: isBn
+            ? `🛵 হ্যাঁ! যে রোগীরা ফার্মেসিতে আসতে পারবেন না তাদের জন্য <strong>${locName}</strong>-এ <strong>${capable.length}টি ফার্মেসি</strong> জরুরি হোম ডেলিভারি (~২৫-৪০ মি.) দিচ্ছে: ${names || 'কোনোটি চালু নেই'}।`
+            : `🛵 Yes! For patients who can't travel to the store, <strong>${capable.length} pharmacies</strong> in <strong>${locName}</strong> currently offer Urgent Home Delivery (~25–40 min): ${names || 'none enabled right now'}.`,
+          action: { type: 'roleTab', role: 'customer', tab: 'customer-medicines', label: isBn ? 'জরুরি ডেলিভারি অনুরোধ' : 'Request Urgent Delivery' }
+        };
+      }
+
+      // 5. Dynamic Live Medicine Stock Lookup for ANY item in CATALOGUE
+      for (const sku of CATALOGUE) {
+        if (lower.includes(sku.brand.toLowerCase()) || lower.includes(sku.generic.toLowerCase()) || sku.aliases.some(a => lower.includes(a.toLowerCase()))) {
+          const verified = PHARMACIES.filter(p => ['Field Verified', 'Pharmacist Confirmed'].includes(state.inventory[`${p.id}::${sku.id}`].status));
+          const top = verified[0];
+          const abxNote = sku.abx ? (isBn ? ' ⚠️ (অ্যান্টিবায়োটিক: ডাক্তারের প্রেসক্রিপশন বাধ্যতামূলক)' : ' ⚠️ (Rx Antibiotic: valid prescription required)') : '';
+          if (top) {
+            return {
+              text: isBn
+                ? `💊 <strong>${sku.brand} ${sku.strength} ${sku.form}</strong> বর্তমানে <strong>${top.name}</strong> (${top.km} কিমি, খোলা ${top.close} পর্যন্ত)-এ যাচাইকৃত স্টকে আছে${top.deliveryCapable ? ' এবং জরুরি ডেলিভারি উপলব্ধ' : ''}।${abxNote}`
+                : `💊 <strong>${sku.brand} ${sku.strength} ${sku.form}</strong> is currently verified in stock at <strong>${top.name}</strong> (${top.km} km, open till ${top.close})${top.deliveryCapable ? ' — Urgent Delivery available!' : ''}.${abxNote}`,
+              action: { type: 'roleTab', role: 'customer', tab: 'customer-medicines', query: `${sku.brand} ${sku.strength} ${sku.form}`, label: isBn ? `${sku.brand} দেখুন` : `View ${sku.brand} Stock` }
+            };
+          }
+          return {
+            text: isBn
+              ? `💊 ${sku.brand} ${sku.strength}-এর লাইভ স্টক দেখতে ওষুধ ট্যাবে গিয়ে যাচাই করুন।${abxNote}`
+              : `💊 Let's check live pharmacy availability for <strong>${sku.brand} ${sku.strength}</strong> in ${locName}.${abxNote}`,
+            action: { type: 'roleTab', role: 'customer', tab: 'customer-medicines', query: `${sku.brand} ${sku.strength} ${sku.form}`, label: isBn ? 'স্টক দেখুন' : 'Check Stock' }
+          };
+        }
+      }
+
+      // 6. Dynamic Lab Test Price Lookup
+      for (const lt of LAB_TESTS) {
+        if (lower.includes(lt.name.toLowerCase().split(' ')[0]) || (lower.includes('dengue') && lt.id === 't2') || (lower.includes('cbc') && lt.id === 't1') || (lower.includes('sugar') && lt.id === 't3') || (lower.includes('x-ray') && lt.id === 't5') || (lower.includes('ecg') && lt.id === 't6') || (lower.includes('thyroid') && lt.id === 't7')) {
+          return {
+            text: isBn
+              ? `🧪 <strong>${lt.name}</strong> — <strong>৳${lt.price}</strong> (${lt.lab}, রিপোর্ট: ${lt.report}${lt.home ? ', হোম স্যাম্পল আছে' : ''})।`
+              : `🧪 <strong>${lt.name}</strong> is <strong>৳${lt.price}</strong> at <strong>${lt.lab}</strong> (Report in ${lt.report}${lt.home ? ', Home Sample available' : ''}).`,
+            action: { type: 'roleTab', role: 'customer', tab: 'customer-tests', label: isBn ? 'সব টেস্ট দেখুন' : 'Compare All Tests' }
+          };
+        }
+      }
+
+      // 7. Location Change Query
+      if (/(location|city|district|division|rajshahi|sylhet|chattogram|khulna|barishal|rangpur|mymensingh|dhaka|লোকেশন|জেলা|বিভাগ)/i.test(lower)) {
+        return {
+          text: isBn
+            ? `📍 আপনি বাংলাদেশের ৮টি বিভাগের যেকোনো জেলা বা উপজেলা নির্বাচন করতে পারেন! বর্তমানে সেট করা আছে: <strong>${locName}</strong>।`
+            : `📍 OushodhKhuji works across all 8 divisions of Bangladesh! You're currently viewing <strong>${locName}</strong>. Tap below to switch location or auto-detect via GPS.`,
+          action: { type: 'location', label: isBn ? 'লোকেশন পরিবর্তন করুন' : 'Change Location' }
+        };
+      }
+
+      // 8. Smart Scoring Match Across All 16 Researched FAQs
+      let bestFaq = null, bestScore = 0;
+      for (const f of FAQS) {
+        let score = 0;
+        f.kw.forEach(k => { if (lower.includes(k)) score += 2; });
+        const words = lower.split(/\s+/).filter(w => w.length > 3);
+        const hay = (f.q_en + ' ' + f.q_bn).toLowerCase();
+        words.forEach(w => { if (hay.includes(w)) score += 1; });
+        if (score > bestScore) { bestScore = score; bestFaq = f; }
+      }
+      if (bestFaq && bestScore >= 2) {
+        let action = null;
+        if (bestFaq.cat === 'Tests') action = { type: 'roleTab', role: 'customer', tab: 'customer-tests', label: isBn ? 'টেস্ট ও দাম দেখুন' : 'Open Tests & Prices' };
+        if (bestFaq.kw.includes('map')) action = { type: 'roleTab', role: 'customer', tab: 'customer-map', label: isBn ? 'লাইভ ম্যাপ খুলুন' : 'Open Live Map' };
+        if (bestFaq.kw.includes('auditor')) action = { type: 'roleTab', role: 'auditor', tab: 'auditor-recruit', label: isBn ? 'অডিটর আবেদন' : 'Open Recruitment' };
+        return { text: isBn ? bestFaq.a_bn : bestFaq.a_en, action };
+      }
+
+      // 9. Helpful Natural Fallback (Never dumps an unrelated medicine list!)
+      return {
+        text: isBn
+          ? `আমি ঠিক বুঝতে পারিনি—তবে আমি আপনার জন্য <strong>${locName}</strong>-এ ওষুধের স্টক খুঁজতে, জরুরি ডেলিভারি অর্ডার করতে, ল্যাব টেস্টের দাম দেখতে বা অডিটর নিয়োগের তথ্য দিতে পারি। নিচের যেকোনো একটি জিজ্ঞাসা করুন বা উপরে <strong>১৬টি প্রশ্নোত্তর</strong> দেখুন!`
+          : `I didn't quite catch that—could you rephrase? I'm great at checking verified medicine stock in <strong>${locName}</strong>, arranging urgent home delivery, comparing lab test prices, or answering DGDA &amp; auditor FAQs.`
+      };
+    }
+
+    function sendChat(qText, presetAnswer = null) {
+      const q = qText.trim();
+      if (!q) return;
+      state.chatHistory.push({ from: 'user', text: q });
+      state.chatHistory.push({ from: 'bot', text: '<span class="inline-flex items-center gap-1 text-rose-400 font-semibold">Khuji AI is typing...</span>' });
+      renderChat();
+
+      setTimeout(() => {
+        state.chatHistory.pop(); // remove typing placeholder
+        if (presetAnswer) {
+          state.chatHistory.push({ from: 'bot', text: presetAnswer });
+        } else {
+          const res = generateSmartBotReply(q);
+          state.chatHistory.push({ from: 'bot', text: res.text, action: res.action || null });
+        }
+        renderChat();
+      }, 320);
+    }
+
+    // =========================================================================
+    // INIT
+    // =========================================================================
+
+    // =========================================================================
+    // NATIONWIDE BANGLADESH LOCATION ENGINE
+    // =========================================================================
+    function getActiveLocation() {
+      return BD_LOCATIONS.find(l => l.id === state.selectedLocId) || BD_LOCATIONS[0];
+    }
+
+    function applyLocation(locId, silent = false) {
+      const loc = BD_LOCATIONS.find(l => l.id === locId) || BD_LOCATIONS[0];
+      state.selectedLocId = loc.id;
+      state.selectedDivision = loc.div;
+      state.userCoords = [loc.lat, loc.lng];
+      state.selectedRouteDest = null;
+
+      // Relocate the 5 pilot pharmacies around the selected Bangladesh upazila/city
+      const offsets = [
+        [0.0045, 0.0052, 'Model Pharmacy', 'Sadar Main Road', 0.8],
+        [-0.0055, -0.0068, 'Bazaar Medicine Corner', 'Bus Stand East', 1.4],
+        [0.0145, 0.0095, 'Union Drug House', 'Bazaar Crossing', 2.9],
+        [-0.0170, 0.0080, 'Central Pharmacy', 'Upazila Market', 4.2],
+        [-0.0090, -0.0140, 'Health Care Pharmacy', 'Station Road', 5.4]
+      ];
+      PHARMACIES.forEach((ph, i) => {
+        const [dLat, dLng, suffix, areaSuffix, km] = offsets[i];
+        ph.name = `${loc.name} ${suffix}`;
+        ph.area = `${loc.name} ${areaSuffix}`;
+        ph.lat = +(loc.lat + dLat).toFixed(5);
+        ph.lng = +(loc.lng + dLng).toFixed(5);
+        ph.km = km;
+        ph.lic = `${loc.code}-${i === 0 ? 'MP' : i < 3 ? 'MMS' : 'RL'}-${1042 + i * 911}`;
+      });
+
+      // Relocate diagnostic labs around the selected Bangladesh upazila/city
+      const labOffsets = [
+        [0.0032, 0.0028, 'Popular Diagnostic'],
+        [0.0085, 0.0065, 'Sadar Diagnostic Wing'],
+        [0.0125, 0.0082, 'Upazila Health Lab'],
+        [0.0032, 0.0028, 'Popular Diagnostic'],
+        [-0.0048, -0.0055, 'Care Imaging Centre'],
+        [0.0085, 0.0065, 'Sadar Diagnostic Wing'],
+        [-0.0120, 0.0045, 'Bazaar Lab Point']
+      ];
+      LAB_TESTS.forEach((lt, i) => {
+        const [dLat, dLng, labSuffix] = labOffsets[i];
+        lt.lab = `${loc.name} ${labSuffix}`;
+        lt.area = `${loc.name}, ${loc.div}`;
+        lt.lat = +(loc.lat + dLat).toFixed(5);
+        lt.lng = +(loc.lng + dLng).toFixed(5);
+      });
+
+      // Update visible location pills
+      const displayLabel = state.lang === 'bn' ? `${loc.nameBn}, ${loc.divBn}` : `${loc.name}, ${loc.div}`;
+      document.querySelectorAll('.active-loc-label').forEach(el => { el.textContent = displayLabel; });
+
+      const mapStatus = document.getElementById('mapStatusLine');
+      if (mapStatus) {
+        mapStatus.textContent = state.lang === 'bn'
+          ? `${loc.nameBn}, ${loc.divBn} • রুট ও দূরত্ব দেখতে পিনে ট্যাপ করুন`
+          : `${loc.name}, ${loc.div} • Tap any pin for live route & ETA`;
+      }
+
+      if (state.leafletMap) {
+        state.leafletMap.flyTo([loc.lat, loc.lng], 13, { duration: 0.8 });
+      }
+      if (state.role) reRenderActiveSubTab();
+      if (window.lucide) lucide.createIcons();
+      if (!silent) showToast(state.lang === 'bn' ? `লোকেশন পরিবর্তিত: ${loc.nameBn}, ${loc.divBn}` : `Location set to ${loc.name}, ${loc.div}`);
+    }
+
+    function renderLocationModal() {
+      const divs = ['Dhaka', 'Rajshahi', 'Chattogram', 'Khulna', 'Sylhet', 'Barishal', 'Rangpur', 'Mymensingh'];
+      const divBnMap = { Dhaka: 'ঢাকা', Rajshahi: 'রাজশাহী', Chattogram: 'চট্টগ্রাম', Khulna: 'খুলনা', Sylhet: 'সিলেট', Barishal: 'বরিশাল', Rangpur: 'রংপুর', Mymensingh: 'ময়মনসিংহ' };
+
+      const tabEl = document.getElementById('divisionTabs');
+      tabEl.innerHTML = divs.map(d => `
+        <button type="button" data-div-tab="${d}" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition ${state.selectedDivision === d ? 'bg-rose-600 text-white shadow-2xs' : 'bg-pink-50 text-rose-800 hover:bg-pink-100'}">
+          ${state.lang === 'bn' ? divBnMap[d] : d}
+        </button>`).join('');
+      tabEl.querySelectorAll('[data-div-tab]').forEach(b => b.addEventListener('click', () => {
+        state.selectedDivision = b.dataset.divTab;
+        renderLocationModal();
+      }));
+
+      const gridEl = document.getElementById('upazilaGrid');
+      const items = BD_LOCATIONS.filter(l => l.div === state.selectedDivision);
+      gridEl.innerHTML = items.map(l => `
+        <button type="button" data-pick-loc="${l.id}" class="text-left p-3 rounded-2xl border transition flex items-center justify-between gap-2 ${state.selectedLocId === l.id ? 'bg-pink-50 border-rose-500 ring-1 ring-rose-300' : 'bg-white border-pink-200 hover:border-rose-400'}">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+              <i data-lucide="map-pin" class="w-4 h-4"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-slate-900 truncate">${state.lang === 'bn' ? l.nameBn : l.name}</div>
+              <div class="text-[11px] text-slate-500">${state.lang === 'bn' ? l.divBn + ' বিভাগ' : l.div + ' Division'}</div>
+            </div>
+          </div>
+          ${state.selectedLocId === l.id ? '<span class="text-rose-600 font-extrabold text-xs">✓</span>' : ''}
+        </button>`).join('');
+
+      gridEl.querySelectorAll('[data-pick-loc]').forEach(b => b.addEventListener('click', () => {
+        applyLocation(b.dataset.pickLoc);
+        document.getElementById('locationModal').classList.add('hidden');
+      }));
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function autoDetectBangladeshLocation() {
+      const pickNearest = (lat, lng) => {
+        let best = BD_LOCATIONS[0], bestDist = Infinity;
+        BD_LOCATIONS.forEach(l => {
+          const d = haversineKm(lat, lng, l.lat, l.lng);
+          if (d < bestDist) { bestDist = d; best = l; }
+        });
+        applyLocation(best.id);
+        document.getElementById('locationModal').classList.add('hidden');
+      };
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          pos => pickNearest(pos.coords.latitude, pos.coords.longitude),
+          () => { pickNearest(24.3667, 88.6000); }
+        );
+      } else {
+        pickNearest(24.3667, 88.6000);
+      }
+    }
+
+
+    // =========================================================================
+    // LIGHT / DARK MODE & LIVE ACTIVE USERS COUNTER
+    // =========================================================================
+    const liveStats = { customers: 118, sellers: 16, auditors: 8, today: 1284, allTime: 18450 };
+
+    function applyTheme(dark) {
+      document.body.classList.toggle('dark-mode', dark);
+      document.querySelectorAll('.theme-icon-moon').forEach(el => el.classList.toggle('hidden', dark));
+      document.querySelectorAll('.theme-icon-sun').forEach(el => el.classList.toggle('hidden', !dark));
+      try { localStorage.setItem('ok_theme', dark ? 'dark' : 'light'); } catch (e) {}
+    }
+
+    function updateLiveUsersUI() {
+      const total = liveStats.customers + liveStats.sellers + liveStats.auditors;
+      const isBn = state.lang === 'bn';
+      const toBnDigits = n => String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+      const tStr = isBn ? toBnDigits(total) : String(total);
+
+      const allTimeStr = isBn ? toBnDigits(liveStats.allTime.toLocaleString()) : liveStats.allTime.toLocaleString();
+      document.querySelectorAll('.live-users-text').forEach(el => {
+        el.textContent = isBn ? `${tStr} জন এখন অনলাইন` : `${tStr} using now`;
+      });
+      document.querySelectorAll('.total-used-text').forEach(el => {
+        el.textContent = isBn ? `মোট ${allTimeStr}+ ব্যবহারকারী` : `${allTimeStr}+ used till now`;
+      });
+      document.querySelectorAll('.live-users-short').forEach(el => {
+        el.textContent = isBn ? `${tStr} অনলাইন` : `${tStr} online`;
+      });
+
+      const big = document.getElementById('liveTotalBig');
+      if (big) {
+        big.textContent = tStr;
+        document.getElementById('liveCustCount').textContent = isBn ? toBnDigits(liveStats.customers) : liveStats.customers;
+        document.getElementById('liveSellCount').textContent = isBn ? toBnDigits(liveStats.sellers) : liveStats.sellers;
+        document.getElementById('liveAudCount').textContent = isBn ? toBnDigits(liveStats.auditors) : liveStats.auditors;
+        document.getElementById('liveTodayCount').textContent = isBn ? toBnDigits(liveStats.today.toLocaleString()) : liveStats.today.toLocaleString();
+        const allEl = document.getElementById('liveAllTimeCount');
+        if (allEl) allEl.textContent = allTimeStr + '+';
+      }
+    }
+
+    function init() {
+      seedInventory();
+
+      // Language Switchers (Welcome & Workspace)
+      document.querySelectorAll('[data-set-lang]').forEach(btn => {
+        btn.addEventListener('click', () => applyLanguage(btn.dataset.setLang));
+      });
+
+      // Role Navigation
+      document.querySelectorAll('[data-enter-role]').forEach(btn => {
+        btn.addEventListener('click', () => enterRole(btn.dataset.enterRole));
+      });
+      document.getElementById('welcomeRecruitBtn').addEventListener('click', () => enterRole('auditor', 'auditor-recruit'));
+      document.getElementById('backToRolesBtn').addEventListener('click', backToRoles);
+
+      // Customer Medicines
+      document.getElementById('medSearchForm').addEventListener('submit', e => {
+        e.preventDefault();
+        state.rawQuery = document.getElementById('medSearchInput').value;
+        renderCustomerMedicines();
+        if (window.lucide) lucide.createIcons();
+      });
+      document.getElementById('medClearBtn').addEventListener('click', () => {
+        document.getElementById('medSearchInput').value = '';
+        document.getElementById('medSearchInput').focus();
+      });
+      document.querySelectorAll('.q-chip').forEach(b => b.addEventListener('click', () => {
+        state.rawQuery = b.dataset.q;
+        document.getElementById('medSearchInput').value = b.dataset.q;
+        renderCustomerMedicines();
+        if (window.lucide) lucide.createIcons();
+      }));
+      document.getElementById('medLateToggle').addEventListener('change', e => {
+        state.lateOnly = e.target.checked;
+        renderCustomerMedicines();
+        if (window.lucide) lucide.createIcons();
+      });
+      document.getElementById('voiceSearchBtn').addEventListener('click', startVoiceSearch);
+      document.getElementById('stopVoiceBtn').addEventListener('click', () => {
+        if (state.voiceRec) { try { state.voiceRec.stop(); } catch (e) {} }
+        document.getElementById('voiceListeningBar').classList.add('hidden');
+      });
+
+      // Customer Tests
+      document.getElementById('testSearchInput').addEventListener('input', e => { state.testQuery = e.target.value; renderCustomerTests(); });
+
+      // Customer Live Map
+      document.getElementById('liveTrackBtn').addEventListener('click', toggleGpsTracking);
+      document.getElementById('mapSkuSelect').addEventListener('change', e => { state.mapSkuId = e.target.value; renderLiveMap(false); });
+      document.getElementById('clearRouteBtn').addEventListener('click', () => { state.selectedRouteDest = null; drawRouteAndBanner(); renderLiveMap(false); });
+
+      // Seller
+      document.getElementById('sellerShopSelect').addEventListener('change', e => { state.sellerShopId = e.target.value; renderSellerStock(); });
+      document.getElementById('urgentDeliveryForm').addEventListener('submit', e => {
+        e.preventDefault();
+        if (!state.pendingDeliveryTarget) return;
+        const { ph, sku } = state.pendingDeliveryTarget;
+        state.urgentDeliveries.unshift({
+          id: Date.now(),
+          pharmacyId: ph.id,
+          pharmacyName: ph.name,
+          skuName: `${sku.brand} ${sku.strength} ${sku.form}`,
+          fee: ph.deliveryFee || 40,
+          patientName: document.getElementById('delPatientName').value.trim(),
+          phone: document.getElementById('delPatientPhone').value.trim(),
+          address: document.getElementById('delAddress').value.trim(),
+          note: document.getElementById('delNote').value.trim(),
+          status: 'Requested'
+        });
+        e.target.reset();
+        document.getElementById('urgentDeliveryModal').classList.add('hidden');
+        renderCustomerMedicines();
+        if (window.lucide) lucide.createIcons();
+        showToast(state.lang === 'bn' ? 'জরুরি ডেলিভারি অনুরোধ পাঠানো হয়েছে! বিক্রেতা পোর্টালে দেখুন।' : 'Urgent delivery requested! Switch to Seller Portal to accept & dispatch.');
+      });
+
+      // Auditor
+      document.getElementById('auditorShopSelect').addEventListener('change', e => { state.auditorShopId = e.target.value; renderAuditorDashboard(); });
+      document.querySelectorAll('.aud-safety').forEach(cb => cb.addEventListener('change', updateAudSafety));
+      document.getElementById('auditorSubmitBtn').addEventListener('click', () => {
+        CATALOGUE.slice(0, 5).forEach(sku => {
+          const k = `${state.auditorShopId}::${sku.id}`;
+          const b = state.auditorBands[k] || state.inventory[k].band || 'Adequate (10+)';
+          state.inventory[k].band = b;
+          state.inventory[k].status = b === 'Out of Stock' ? 'Unavailable' : 'Field Verified';
+          state.inventory[k].timeLabel = 'Just now';
+          state.inventory[k].reason = null;
+        });
+        renderAuditorDashboard();
+        showToast(state.lang === 'bn' ? 'অডিট লগ সম্পন্ন!' : 'Physical Audit logged as Field Verified!');
+      });
+      document.getElementById('audMoneyForm').addEventListener('submit', e => {
+        e.preventDefault();
+        state.auditorTxs.unshift({
+          id: Date.now(),
+          note: document.getElementById('audTxNote').value.trim(),
+          amount: parseInt(document.getElementById('audTxAmount').value, 10) || 0,
+          kind: document.getElementById('audTxKind').value,
+          date: 'Dec 5'
+        });
+        e.target.reset();
+        renderAuditorMoney();
+        showToast(state.lang === 'bn' ? 'হিসাব সংরক্ষিত হয়েছে!' : 'Auditor payout entry saved!');
+      });
+      document.getElementById('recruitForm').addEventListener('submit', e => {
+        e.preventDefault();
+        state.applicants.unshift({
+          name: document.getElementById('recName').value.trim(),
+          phone: document.getElementById('recPhone').value.trim(),
+          area: document.getElementById('recArea').value,
+          status: 'New Application'
+        });
+        e.target.reset();
+        renderAuditorRecruit();
+        showToast(state.lang === 'bn' ? 'আবেদন সফলভাবে জমা হয়েছে!' : 'Application submitted!');
+      });
+
+      // Chatbot & FAQ Drawer
+      const drawer = document.getElementById('chatDrawer');
+      document.getElementById('chatFabBtn').addEventListener('click', () => {
+        drawer.classList.toggle('hidden');
+        renderChat();
+        renderFaqBrowser();
+        if (window.lucide) lucide.createIcons();
+      });
+      document.getElementById('closeChatBtn').addEventListener('click', () => drawer.classList.add('hidden'));
+      document.getElementById('chatModeToggle').addEventListener('click', () => {
+        state.chatMode = state.chatMode === 'chat' ? 'faq' : 'chat';
+        document.getElementById('chatModeView').classList.toggle('hidden', state.chatMode !== 'chat');
+        document.getElementById('faqModeView').classList.toggle('hidden', state.chatMode !== 'faq');
+        updateChatModeToggleLabel();
+      });
+      document.getElementById('chatForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const inp = document.getElementById('chatInput');
+        sendChat(inp.value);
+        inp.value = '';
+      });
+
+      // Modals
+      ['welcomeCallBtn', 'topCallBtn'].forEach(id => document.getElementById(id).addEventListener('click', () => document.getElementById('callModal').classList.remove('hidden')));
+      ['welcomeRulesBtn', 'topRulesBtn'].forEach(id => document.getElementById(id).addEventListener('click', () => document.getElementById('rulesModal').classList.remove('hidden')));
+      document.getElementById('simCallBtn').addEventListener('click', () => {
+        document.getElementById('callModal').classList.add('hidden');
+        showToast(state.lang === 'bn' ? 'অ্যাসিস্টেড কল ডেস্কে সংযুক্ত (ডেমো)' : 'Connected to Assisted Voice Search Desk (Demo)');
+      });
+      document.querySelectorAll('.close-modal').forEach(b => b.addEventListener('click', () => document.getElementById(b.dataset.modal).classList.add('hidden')));
+
+      // 1-second hold countdown
+      setInterval(() => {
+        let active = false;
+        Object.values(state.inventory).forEach(r => {
+          if (r.status === 'Reservation Confirmed' && r.holdExpiresAt) {
+            active = true;
+            if (Date.now() >= r.holdExpiresAt) { r.status = 'Pharmacist Confirmed'; r.holdExpiresAt = null; }
+          }
+        });
+        if (active && state.role === 'customer' && state.subTab === 'customer-medicines') {
+          renderCustomerMedicines();
+          if (window.lucide) lucide.createIcons();
+        }
+      }, 1000);
+
+      document.querySelectorAll('.open-loc-modal').forEach(btn => {
+        btn.addEventListener('click', () => {
+          renderLocationModal();
+          document.getElementById('locationModal').classList.remove('hidden');
+        });
+      });
+      document.getElementById('autoDetectLocBtn').addEventListener('click', autoDetectBangladeshLocation);
+
+      // Restore saved Light/Dark mode
+      let savedDark = false;
+      try { savedDark = localStorage.getItem('ok_theme') === 'dark'; } catch (e) {}
+      applyTheme(savedDark);
+      document.querySelectorAll('.theme-toggle-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const next = !document.body.classList.contains('dark-mode');
+          applyTheme(next);
+          showToast(next ? (state.lang === 'bn' ? 'ডার্ক মোড চালু' : 'Dark mode enabled') : (state.lang === 'bn' ? 'লাইট মোড চালু' : 'Light mode enabled'));
+        });
+      });
+
+      // Live Users Modal triggers & natural fluctuation ticker
+      ['openLiveUsersBtn', 'openLiveUsersBtnWs'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('click', () => {
+          updateLiveUsersUI();
+          document.getElementById('liveUsersModal').classList.remove('hidden');
+        });
+      });
+      setInterval(() => {
+        const delta = Math.floor(Math.random() * 5) - 2;
+        liveStats.customers = Math.max(95, Math.min(160, liveStats.customers + delta));
+        if (delta > 0) { liveStats.today += delta; liveStats.allTime += delta; }
+        updateLiveUsersUI();
+      }, 4500);
+
+      applyLocation('savar', true);
+      applyLanguage('en');
+      updateLiveUsersUI();
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
