@@ -3,3 +3,4 @@ uvicorn[standard]==0.34.0
 pydantic==2.10.4
 google-genai==1.0.0
 google-cloud-firestore==2.19.0
+rapidfuzz==4.0.1

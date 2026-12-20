@@ -15,7 +15,7 @@ Medical & Healthcare Track | UN SDG Target 3.8
 ## Implemented Features
 
 ### Customer
-- Medicine search using English and Bangla aliases
+- Medicine search using English and Bangla aliases, with spelling-tolerant "did you mean" suggestions
 - Location-based pharmacy discovery
 - Interactive pharmacy map
 - Stock availability tracking
@@ -43,6 +43,7 @@ Medical & Healthcare Track | UN SDG Target 3.8
 - Database: Firebase Cloud Firestore
 - AI: Google Gemini
 - Maps: Leaflet and OpenStreetMap
+- Search matching: rapidfuzz (open-source library)
 - Frontend hosting: Vercel
 - Backend hosting: Render
 - Version control: GitHub
@@ -66,13 +67,15 @@ real-world pharmacy availability.
 - index.html: Original frontend mockup and live link
 - live.html: Backend-connected application
 - backend/: FastAPI backend and dataset
-- ai_service/: Experimental medicine-matching module
+- backend/medicine_ai.py: Rule-based fuzzy medicine-name matching used by search (rapidfuzz)
 - LICENSE: MIT licence
 
 ## AI Usage Disclosure
 
 - Claude (Anthropic): Assistance with drafting the
-  original frontend mockup.
+  original frontend mockup and with the medicine-name
+  fuzzy-matching module (backend/medicine_ai.py),
+  including its tests.
 - ChatGPT (OpenAI): Assistance with backend development,
   frontend integration, deployment, debugging and
   technical documentation.

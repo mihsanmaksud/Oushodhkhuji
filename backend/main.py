@@ -24,6 +24,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 try:
+    from medicine_ai import fuzzy_candidates
+except Exception:  # search still works without the fuzzy fallback
+    fuzzy_candidates = None
+
+try:
     from google.cloud import firestore  # type: ignore
 except Exception:
     firestore = None
@@ -506,6 +511,18 @@ def search_medicines(
         }
 
     if not matches:
+        # Spelling fallback: suggest close medicine names instead of a dead end.
+        suggestions = fuzzy_candidates(ql, skus) if fuzzy_candidates else []
+        if suggestions:
+            return {
+                "query": q,
+                "needs_disambiguation": True,
+                "did_you_mean": True,
+                "message": "No exact match. Did you mean one of these?",
+                "options": [{"sku_id": m["sku"]["id"], "label": f"{m['sku']['brand']} {m['sku']['strength']} {m['sku']['form']} ({m['sku']['generic']})", "rx": m["sku"]["rx"], "abx": m["sku"]["abx"]} for m in suggestions],
+                "results": [],
+                "demo_only": True,
+            }
         return {"query": q, "sku": None, "can_request_stock": True, "results": [], "demo_only": True}
 
     sku = matches[0]
