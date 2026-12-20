@@ -1,0 +1,1115 @@
+[
+  {
+    "id": "napa-500",
+    "brand": "Napa",
+    "generic": "Paracetamol",
+    "strength": "500 mg",
+    "form": "Tablet",
+    "pack": "10s",
+    "manufacturer": "Beximco Pharmaceuticals",
+    "category": "Fever & Pain",
+    "mrp_bdt": 12.0,
+    "rx": false,
+    "abx": false,
+    "generics": [
+      "Ace 500 mg Tablet (Square)",
+      "Renova 500 mg Tablet (Opsonin)",
+      "Fast 500 mg Tablet (Acme)"
+    ],
+    "aliases": [
+      "napa 500",
+      "napa tablet",
+      "নাপা ৫০০",
+      "paracetamol 500"
+    ]
+  },
+  {
+    "id": "napa-ext",
+    "brand": "Napa Extend",
+    "generic": "Paracetamol",
+    "strength": "665 mg",
+    "form": "Tablet",
+    "pack": "10s",
+    "manufacturer": "Beximco Pharmaceuticals",
+    "category": "Fever & Pain",
+    "mrp_bdt": 20.0,
+    "rx": false,
+    "abx": false,
+    "generics": [
+      "Ace XR 665 mg Tablet (Square)",
+      "Reset ER 665 mg Tablet (Incepta)"
+    ],
+    "aliases": [
+      "napa extend",
+      "napa 665",
+      "নাপা এক্সটেন্ড"
+    ]
+  },
+  {
+    "id": "napa-syr",
+    "brand": "Napa",
+    "generic": "Paracetamol",
+    "strength": "120 mg/5ml",
+    "form": "Syrup",
+    "pack": "60ml",
+    "manufacturer": "Beximco Pharmaceuticals",
+    "category": "Fever & Pain",
+    "mrp_bdt": 35.0,
+    "rx": false,
+    "abx": false,
+    "generics": [
+      "Ace 120 mg/5ml Syrup (Square)",
+      "Renova 120 mg/5ml Syrup (Opsonin)"
+    ],
+    "aliases": [
+      "napa syrup",
+      "napa 120",
+      "নাপা সিরাপ"
+    ]
+  },
+  {
+    "id": "napa-extra",
+    "brand": "Napa Extra",
+    "generic": "Paracetamol + Caffeine",
+    "strength": "500 mg + 65 mg",
+    "form": "Tablet",
+    "pack": "10s",
+    "manufacturer": "Beximco Pharmaceuticals",
+    "category": "Fever & Pain",
+    "mrp_bdt": 25.0,
+    "rx": false,
+    "abx": false,
+    "generics": [
+      "Ace Plus 500+65 mg Tablet (Square)",
+      "Fast Plus 500+65 mg Tablet (Acme)"
+    ],
+    "aliases": [
+      "napa extra",
+      "ace plus",
+      "নাপা এক্সট্রা"
+    ]
+  },
+  {
+    "id": "ace-500",
+    "brand": "Ace",
+    "generic": "Paracetamol",
+    "strength": "500 mg",
+    "form": "Tablet",
+    "pack": "10s",
+    "manufacturer": "Square Pharmaceuticals",
+    "category": "Fever & Pain",
+    "mrp_bdt": 12.0,
+    "rx": false,
+    "abx": false,
+    "generics": [
+      "Napa 500 mg Tablet (Beximco)",
+      "Renova 500 mg Tablet (Opsonin)"
+    ],
+    "aliases": [
+      "ace 500",
+      "এইস ৫০০"
+    ]
+  },
+  {
+    "id": "naproxen-500",
+    "brand": "Naprox",
+    "generic": "Naproxen Sodium",
+    "strength": "500 mg",
+    "form": "Tablet",
+    "pack": "10s",
+    "manufacturer": "Eskayef Pharmaceuticals",
+    "category": "Fever & Pain",
+    "mrp_bdt": 90.0,
+    "rx": true,
+    "abx": false,
+    "generics": [
+      "Napro-A 500 mg Tablet (Acme)",
+      "Naspro 500 mg Tablet (Square)"
+    ],
+    "aliases": [
+      "naprox",
+      "naproxen 500",
+      "ন্যাপ্রক্স"
+    ]
+  },
+  {
+    "id": "ketorolac-10",
+    "brand": "Rolac",
+    "generic": "Ketorolac Tromethamine",
+    "strength": "10 mg",
+    "form": "Tablet",
+    "pack": "10s",
+    "manufacturer": "Renata Limited",
+    "category": "Fever & Pain",
+    "mrp_bdt": 100.0,
+    "rx": true,
+    "abx": false,
+    "generics": [
+      "Torax 10 mg Tablet (Square)",
+      "Keto-A 10 mg Tablet (Acme)"
+    ],
+    "aliases": [
+      "rolac",
+      "torax",
+      "ketorolac"
+    ]
+  },
+  {
+    "id": "seclo-20",
+    "brand": "Seclo",
+    "generic": "Omeprazole",
+    "strength": "20 mg",
+    "form": "Capsule",
+    "pack": "10s",
+    "manufacturer": "Square Pharmaceuticals",
+    "category": "Gastric & GI",
+    "mrp_bdt": 60.0,
+    "rx": false,
+    "abx": false,
+    "generics": [
+      "Losectil 20 mg Capsule (Eskayef)",
+      "Omenix 20 mg Capsule (Incepta)",
+      "PPI 20 mg Capsule (Acme)"
+    ],
+    "aliases": [
+      "seclo",
+      "seclo 20",
+      "সেকলো",
+      "omeprazole"
+    ]
+  },
+  {
+    "id": "sergel-20",
+    "brand": "Sergel",
+    "generic": "Esomeprazole",
+    "strength": "20 mg",
+    "form": "Capsule",
+    "pack": "10s",
+    "manufacturer": "Healthcare Pharmaceuticals",
+    "category": "Gastric & GI",
+    "mrp_bdt": 70.0,
+    "rx": false,
+    "abx": false,
+    "generics": [
+      "Maxpro 20 mg Tablet (Renata)",
+      "Nexum 20 mg Capsule (Square)",
+      "Esomep 20 mg Capsule (Aristopharma)"
+    ],
+    "aliases": [
+      "sergel",
+      "sergel 20",
+      "সার্জেল",
+      "esomeprazole"
+    ]
+  },
+  {
+    "id": "maxpro-20",
+    "brand": "Maxpro",
+    "generic": "Esomeprazole",
+    "strength": "20 mg",
+    "form": "Tablet",
+    "pack": "10s",
+    "manufacturer": "Renata Limited",
+    "category": "Gastric & GI",
+    "mrp_bdt": 70.0,
+    "rx": false,
+    "abx": false,
+    "generics": [
+      "Sergel 20 mg Capsule (Healthcare)",
+      "Nexum 20 mg Capsule (Square)"
+    ],
+    "aliases": [
+      "maxpro",
+      "maxpro 20",
+      "ম্যাক্সপ্রো"
+    ]
+  },
+  {
+    "id": "pantonix-20",
+    "brand": "Pantonix",
+    "generic": "Pantoprazole",
+    "strength": "20 mg",
+    "form": "Tablet",
+    "pack": "10s",
+    "manufacturer": "Incepta Pharmaceuticals",
+    "category": "Gastric & GI",
+    "mrp_bdt": 70.0,
+    "rx": false,
+    "abx": false,
+    "generics": [
+      "Pantobex 20 mg Tablet (Beximco)",
+      "Proceptin 20 mg Tablet (Square)"
+    ],
+    "aliases": [
+      "pantonix",
+      "pantoprazole",
+      "প্যান্টোনিক্স"
+    ]
+  },
+  {
+    "id": "entacyd-plus",
+    "brand": "Entacyd Plus",
+    "generic": "Aluminium Hydroxide + Magnesium Hydroxide + Simethicone",
+    "strength": "400+400+30 mg",
+    "form": "Suspension",
+    "pack": "200ml",
+    "manufacturer": "Square Pharmaceuticals",
+    "category": "Gastric & GI",
+    "mrp_bdt": 95.0,
+    "rx": false,
+    "abx": false,
+    "generics": [
+      "Antacid Plus 200ml Suspension (Acme)",
+      "Algin 200ml Suspension (Renata)"
+    ],
+    "aliases": [
+      "entacyd",
+      "antacid",
+      "এন্টাসিড"
+    ]
+  },
+  {
+    "id": "domperidone-10",
+    "brand": "Omidon",
+    "generic": "Domperidone",
+    "strength": "10 mg",
+    "form": "Tablet",
+    "pack": "10s",
+    "manufacturer": "Incepta Pharmaceuticals",
+    "category": "Gastric & GI",
+    "mrp_bdt": 35.0,
+    "rx": true,
+    "abx": false,
+    "generics": [
+      "Motigut 10 mg Tablet (Square)",
+      "Domi 10 mg Tablet (Beximco)"
+    ],
+    "aliases": [
+      "omidon",
+      "motigut",
+      "domperidone",
+      "অমিডন"
+    ]
+  },
+  {
+    "id": "ondansetron-8",
+    "brand": "Emistat",
+    "generic": "Ondansetron",
+    "strength": "8 mg",
+    "form": "Tablet",
+    "pack": "10s",
+    "manufacturer": "Healthcare Pharmaceuticals",
+    "category": "Gastric & GI",
+    "mrp_bdt": 100.0,
+    "rx": true,
+    "abx": false,
+    "generics": [
+      "Onaseron 8 mg Tablet (Incepta)",
+      "Osetron 8 mg Tablet (Square)"
+    ],
+    "aliases": [
+      "emistat",
+      "ondansetron",
+      "বমির ওষুধ"
+    ]
+  },
+  {
+    "id": "orsaline-n",
+    "brand": "Orsaline-N",
+    "generic": "Oral Rehydration Salt (ORS)",
+    "strength": "10.25 g",
+    "form": "Sachet",
+    "pack": "1 pc",
+    "manufacturer": "SMC Enterprise",
+    "category": "Hydration & Diarrhea",
+    "mrp_bdt": 6.0,
+    "rx": false,
+    "abx": false,
+    "generics": [
+      "Taste Saline 10.25 g Sachet (Renata)",
+      "SMC Orsaline Fruity 10.25 g Sachet"
+    ],
+    "aliases": [
+      "orsaline",
+      "ors",
+      "saline",
+      "স্যালাইন"
+    ]
+  },
+  {
+    "id": "zinc-20",
+    "brand": "Baby Zinc",
+    "generic": "Zinc Sulfate Monohydrate",
+    "strength": "20 mg",
+    "form": "Dispersible Tablet",
+    "pack": "10s",
+    "manufacturer": "Acme Laboratories",
+    "category": "Hydration & Diarrhea",
+    "mrp_bdt": 20.0,
+    "rx": false,
+    "abx": false,
+    "generics": [
+      "Z-20 Dispersible Tablet (Square)",
+      "Xinc 20 mg Tablet (Eskayef)"
+    ],
+    "aliases": [
+      "zinc",
+      "baby zinc",
+      "জিংক"
+    ]
+  },
+  {
+    "id": "filmet-400",
+    "brand": "Filmet",
+    "generic": "Metronidazole",
+    "strength": "400 mg",
+    "form": "Tablet",
+    "pack": "10s",
+    "manufacturer": "Square Pharmaceuticals",
+    "category": "Hydration & Diarrhea",
+    "mrp_bdt": 17.0,
+    "rx": true,
+    "abx": true,
+    "generics": [
+      "Amodis 400 mg Tablet (Square)",
+      "Flamet 400 mg Tablet (Renata)"
+    ],
+    "aliases": [
+      "filmet",
+      "amodis",
+      "metronidazole",
+      "ফিলমেট"
+    ]
+  },
+  {
+    "id": "racecadotril-100",
+    "brand": "Racedot",
+    "generic": "Racecadotril",
+    "strength": "100 mg",
+    "form": "Capsule",
+    "pack": "10s",
+    "manufacturer": "Incepta Pharmaceuticals",
+    "category": "Hydration & Diarrhea",
+    "mrp_bdt": 150.0,
+    "rx": true,
+    "abx": false,
+    "generics": [
+      "Zedott 100 mg Capsule (Square)",
+      "Hidrasec 100 mg Capsule"
+    ],
+    "aliases": [
+      "racedot",
+      "racecadotril"
+    ]
+  },
+  {
+    "id": "monas-10",
+    "brand": "Monas",
+    "generic": "Montelukast",
+    "strength": "10 mg",
+    "form": "Tablet",
+    "pack": "10s",
+    "manufacturer": "Acme Laboratories",
+    "category": "Respiratory & Allergy",
+    "mrp_bdt": 160.0,
+    "rx": true,
+    "abx": false,
+    "generics": [
+      "Montair 10 mg Tablet (Incepta)",
+      "M-Kast 10 mg Tablet (Square)",
+      "Provair 10 mg Tablet (UniMed)"
+    ],
+    "aliases": [
+      "monas",
+      "monas 10",
+      "মোনাস",
+      "montelukast"
+    ]
+  },
+  {
+    "id": "monas-4",
+    "brand": "Monas",
+    "generic": "Montelukast",
+    "strength": "4 mg",
+    "form": "Chewable Tablet",
+    "pack": "10s",
+    "manufacturer": "Acme Laboratories",
+    "category": "Respiratory & Allergy",
+    "mrp_bdt": 80.0,
+    "rx": true,
+    "abx": false,
+    "generics": [
+      "Montair 4 mg Chewable (Incepta)",
+      "M-Kast 4 mg Chewable (Square)"
+    ],
+    "aliases": [
+      "monas 4",
+      "monas kids"
+    ]
+  },
+  {
+    "id": "sultolin-inhaler",
+    "brand": "Sultolin",
+    "generic": "Salbutamol",
+    "strength": "100 mcg/puff",
+    "form": "Inhaler",
+    "pack": "200 puffs",
+    "manufacturer": "Square Pharmaceuticals",
+    "category": "Respiratory & Allergy",
+    "mrp_bdt": 240.0,
+    "rx": true,
+    "abx": false,
+    "generics": [
+      "Azmasol 100 mcg Inhaler (Beximco)",
+      "Windel 100 mcg Inhaler (Incepta)"
+    ],
+    "aliases": [
+      "sultolin",
+      "salbutamol",
+      "inhaler",
+      "ইনহেলার"
+    ]
+  },
+  {
+    "id": "seretide-250",
+    "brand": "Bexitrol-F",
+    "generic": "Salmeterol + Fluticasone",
+    "strength": "25+250 mcg",
+    "form": "Inhaler",
+    "pack": "120 puffs",
+    "manufacturer": "Beximco Pharmaceuticals",
+    "category": "Respiratory & Allergy",
+    "mrp_bdt": 650.0,
+    "rx": true,
+    "abx": false,
+    "generics": [
+      "Ticamet 250 Inhaler (Square)",
+      "Salflu 250 Inhaler (Incepta)"
+    ],
+    "aliases": [
+      "bexitrol",
+      "ticamet",
+      "fluticasone inhaler"
+    ]
+  },
+  {
+    "id": "fexo-120",
+    "brand": "Fexo",
+    "generic": "Fexofenadine",
+    "strength": "120 mg",
+    "form": "Tablet",
+    "pack": "10s",
+    "manufacturer": "Square Pharmaceuticals",
+    "category": "Respiratory & Allergy",
+    "mrp_bdt": 90.0,
+    "rx": false,
+    "abx": false,
+    "generics": [
+      "Fenadin 120 mg Tablet (Renata)",
+      "Fexofast 120 mg Tablet (Incepta)"
+    ],
+    "aliases": [
+      "fexo",
+      "fexo 120",
+      "ফেক্সো",
+      "fexofenadine"
+    ]
+  },
+  {
+    "id": "alatrol-10",
+    "brand": "Alatrol",
+    "generic": "Cetirizine",
+    "strength": "10 mg",
+    "form": "Tablet",
+    "pack": "10s",
+    "manufacturer": "Square Pharmaceuticals",
+    "category": "Respiratory & Allergy",
+    "mrp_bdt": 30.0,
+    "rx": false,
+    "abx": false,
+    "generics": [
+      "Atrizin 10 mg Tablet (Beximco)",
+      "Cetraben 10 mg Tablet (Acme)"
+    ],
+    "aliases": [
+      "alatrol",
+      "cetirizine",
+      "অ্যালাট্রল",
+      "allergy"
+    ]
+  },
+  {
+    "id": "deslor-5",
+    "brand": "Deslor",
+    "generic": "Desloratadine",
+    "strength": "5 mg",
+    "form": "Tablet",
+    "pack": "10s",
+    "manufacturer": "Opsonin Pharma",
+    "category": "Respiratory & Allergy",
+    "mrp_bdt": 50.0,
+    "rx": false,
+    "abx": false,
+    "generics": [
+      "Neoloratin 5 mg Tablet (Square)",
+      "Sedno 5 mg Tablet (Incepta)"
+    ],
+    "aliases": [
+      "deslor",
+      "desloratadine"
+    ]
+  },
+  {
+    "id": "azithro-500",
+    "brand": "Zimax",
+    "generic": "Azithromycin",
+    "strength": "500 mg",
+    "form": "Tablet",
+    "pack": "6s",
+    "manufacturer": "Square Pharmaceuticals",
+    "category": "Antibiotics (Rx Only)",
+    "mrp_bdt": 240.0,
+    "rx": true,
+    "abx": true,
+    "generics": [
+      "Azith 500 mg Tablet (Beximco)",
+      "Tridosil 500 mg Tablet (Opsonin)"
+    ],
+    "aliases": [
+      "azithromycin",
+      "zimax",
+      "অ্যাজিথ্রোমাইসিন"
+    ]
+  },
+  {
+    "id": "cefixime-200",
+    "brand": "Cef-3",
+    "generic": "Cefixime",
+    "strength": "200 mg",
+    "form": "Capsule",
+    "pack": "10s",
+    "manufacturer": "Square Pharmaceuticals",
+    "category": "Antibiotics (Rx Only)",
+    "mrp_bdt": 350.0,
+    "rx": true,
+    "abx": true,
+    "generics": [
+      "Denvar 200 mg Capsule (Healthcare)",
+      "Trix 200 mg Capsule (Incepta)"
+    ],
+    "aliases": [
+      "cef-3",
+      "cefixime",
+      "সেফ-৩"
+    ]
+  },
+  {
+    "id": "amoxiclav-625",
+    "brand": "Moxaclav",
+    "generic": "Amoxicillin + Clavulanic Acid",
+    "strength": "500+125 mg",
+    "form": "Tablet",
+    "pack": "6s",
+    "manufacturer": "Square Pharmaceuticals",
+    "category": "Antibiotics (Rx Only)",
+    "mrp_bdt": 192.0,
+    "rx": true,
+    "abx": true,
+    "generics": [
+      "Fimoxyl Clav 625 mg Tablet (Healthcare)",
+      "Tyclav 625 mg Tablet (Beximco)"
+    ],
+    "aliases": [
+      "moxaclav",
+      "augmentin",
+      "amoxiclav",
+      "মক্সাক্ল্যাভ"
+    ]
+  },
+  {
+    "id": "cipro-500",
+    "brand": "Ciprocin",
+    "generic": "Ciprofloxacin",
+    "strength": "500 mg",
+    "form": "Tablet",
+    "pack": "10s",
+    "manufacturer": "Square Pharmaceuticals",
+    "category": "Antibiotics (Rx Only)",
+    "mrp_bdt": 150.0,
+    "rx": true,
+    "abx": true,
+    "generics": [
+      "Neofloxin 500 mg Tablet (Beximco)",
+      "Cipro-A 500 mg Tablet (Acme)"
+    ],
+    "aliases": [
+      "ciprocin",
+      "ciprofloxacin",
+      "সিপ্রোসিন"
+    ]
+  },
+  {
+    "id": "cefuroxime-500",
+    "brand": "Kilbac",
+    "generic": "Cefuroxime",
+    "strength": "500 mg",
+    "form": "Tablet",
+    "pack": "6s",
+    "manufacturer": "Incepta Pharmaceuticals",
+    "category": "Antibiotics (Rx Only)",
+    "mrp_bdt": 270.0,
+    "rx": true,
+    "abx": true,
+    "generics": [
+      "Cefotil 500 mg Tablet (Square)",
+      "Furocef 500 mg Tablet (Eskayef)"
+    ],
+    "aliases": [
+      "kilbac",
+      "cefotil",
+      "cefuroxime"
+    ]
+  },
+  {
+    "id": "fluclox-500",
+    "brand": "Fluclox",
+    "generic": "Flucloxacillin",
+    "strength": "500 mg",
+    "form": "Capsule",
+    "pack": "10s",
+    "manufacturer": "ACI Limited",
+    "category": "Antibiotics (Rx Only)",
+    "mrp_bdt": 110.0,
+    "rx": true,
+    "abx": true,
+    "generics": [
+      "Phylopen 500 mg Capsule (Square)",
+      "Flubex 500 mg Capsule (Beximco)"
+    ],
+    "aliases": [
+      "fluclox",
+      "phylopen",
+      "flucloxacillin"
+    ]
+  },
+  {
+    "id": "ceftriaxone-1g",
+    "brand": "Orceph",
+    "generic": "Ceftriaxone",
+    "strength": "1 g",
+    "form": "IV Injection",
+    "pack": "1 vial",
+    "manufacturer": "Healthcare Pharmaceuticals",
+    "category": "Antibiotics (Rx Only)",
+    "mrp_bdt": 190.0,
+    "rx": true,
+    "abx": true,
+    "generics": [
+      "Ceftron 1 g IV Injection (Square)",
+      "Triject 1 g IV Injection (Incepta)"
+    ],
+    "aliases": [
+      "orceph",
+      "ceftron",
+      "ceftriaxone"
+    ]
+  },
+  {
+    "id": "metformin-500",
+    "brand": "Comet",
+    "generic": "Metformin Hydrochloride",
+    "strength": "500 mg",
+    "form": "Tablet",
+    "pack": "10s",
+    "manufacturer": "Square Pharmaceuticals",
+    "category": "Diabetes",
+    "mrp_bdt": 40.0,
+    "rx": true,
+    "abx": false,
+    "generics": [
+      "Informet 500 mg Tablet (Beximco)",
+      "Daomin 500 mg Tablet (Incepta)"
+    ],
+    "aliases": [
+      "comet",
+      "metformin",
+      "ডায়াবেটিস",
+      "কমেট"
+    ]
+  },
+  {
+    "id": "metformin-850",
+    "brand": "Comet",
+    "generic": "Metformin Hydrochloride",
+    "strength": "850 mg",
+    "form": "Tablet",
+    "pack": "10s",
+    "manufacturer": "Square Pharmaceuticals",
+    "category": "Diabetes",
+    "mrp_bdt": 60.0,
+    "rx": true,
+    "abx": false,
+    "generics": [
+      "Informet 850 mg Tablet (Beximco)",
+      "Daomin 850 mg Tablet (Incepta)"
+    ],
+    "aliases": [
+      "comet 850",
+      "metformin 850"
+    ]
+  },
+  {
+    "id": "linagliptin-5",
+    "brand": "Lina",
+    "generic": "Linagliptin",
+    "strength": "5 mg",
+    "form": "Tablet",
+    "pack": "10s",
+    "manufacturer": "Incepta Pharmaceuticals",
+    "category": "Diabetes",
+    "mrp_bdt": 200.0,
+    "rx": true,
+    "abx": false,
+    "generics": [
+      "Linatab 5 mg Tablet (Square)",
+      "Linaglip 5 mg Tablet (Beximco)"
+    ],
+    "aliases": [
+      "lina",
+      "linagliptin",
+      "linatab"
+    ]
+  },
+  {
+    "id": "empagliflozin-10",
+    "brand": "Jardimet / Empa",
+    "generic": "Empagliflozin",
+    "strength": "10 mg",
+    "form": "Tablet",
+    "pack": "10s",
+    "manufacturer": "Square Pharmaceuticals",
+    "category": "Diabetes",
+    "mrp_bdt": 220.0,
+    "rx": true,
+    "abx": false,
+    "generics": [
+      "Empaglip 10 mg Tablet (Incepta)",
+      "Empa-10 Tablet (Beximco)"
+    ],
+    "aliases": [
+      "empagliflozin",
+      "empa 10"
+    ]
+  },
+  {
+    "id": "gliclazide-80",
+    "brand": "Comprid",
+    "generic": "Gliclazide",
+    "strength": "80 mg",
+    "form": "Tablet",
+    "pack": "10s",
+    "manufacturer": "Square Pharmaceuticals",
+    "category": "Diabetes",
+    "mrp_bdt": 70.0,
+    "rx": true,
+    "abx": false,
+    "generics": [
+      "Diapro 80 mg Tablet (Beximco)",
+      "Gliclid 80 mg Tablet (Incepta)"
+    ],
+    "aliases": [
+      "comprid",
+      "gliclazide"
+    ]
+  },
+  {
+    "id": "insulin-mixtard",
+    "brand": "Maxsulin 30/70",
+    "generic": "Human Insulin (30% Soluble + 70% Isophane)",
+    "strength": "100 IU/ml",
+    "form": "Vial (Cold Chain)",
+    "pack": "10 ml",
+    "manufacturer": "Incepta Pharmaceuticals",
+    "category": "Diabetes",
+    "mrp_bdt": 420.0,
+    "rx": true,
+    "abx": false,
+    "generics": [
+      "Ansulin 30/70 100 IU/ml Vial (Square)",
+      "Mixtard 30 HM Vial (Novo Nordisk)"
+    ],
+    "aliases": [
+      "insulin",
+      "mixtard",
+      "maxsulin",
+      "ইনসুলিন"
+    ]
+  },
+  {
+    "id": "losartan-50",
+    "brand": "Angilock",
+    "generic": "Losartan Potassium",
+    "strength": "50 mg",
+    "form": "Tablet",
+    "pack": "10s",
+    "manufacturer": "Square Pharmaceuticals",
+    "category": "Cardiac & BP",
+    "mrp_bdt": 80.0,
+    "rx": true,
+    "abx": false,
+    "generics": [
+      "Osartan 50 mg Tablet (Incepta)",
+      "Losardil 50 mg Tablet (Beximco)"
+    ],
+    "aliases": [
+      "angilock",
+      "losartan",
+      "প্রেসারের ওষুধ",
+      "অ্যাঞ্জিলক"
+    ]
+  },
+  {
+    "id": "amlodipine-5",
+    "brand": "Amdocal",
+    "generic": "Amlodipine",
+    "strength": "5 mg",
+    "form": "Tablet",
+    "pack": "10s",
+    "manufacturer": "Beximco Pharmaceuticals",
+    "category": "Cardiac & BP",
+    "mrp_bdt": 50.0,
+    "rx": true,
+    "abx": false,
+    "generics": [
+      "Camlo 5 mg Tablet (Square)",
+      "Amlopin 5 mg Tablet (ACI)"
+    ],
+    "aliases": [
+      "amdocal",
+      "camlo",
+      "amlodipine"
+    ]
+  },
+  {
+    "id": "bisoprolol-2.5",
+    "brand": "Bizoran / Bisocor",
+    "generic": "Bisoprolol Fumarate",
+    "strength": "2.5 mg",
+    "form": "Tablet",
+    "pack": "10s",
+    "manufacturer": "Square Pharmaceuticals",
+    "category": "Cardiac & BP",
+    "mrp_bdt": 60.0,
+    "rx": true,
+    "abx": false,
+    "generics": [
+      "Betacor 2.5 mg Tablet (Incepta)",
+      "Concor 2.5 mg Tablet"
+    ],
+    "aliases": [
+      "bisocor",
+      "concor",
+      "bisoprolol"
+    ]
+  },
+  {
+    "id": "atorvastatin-10",
+    "brand": "Atova",
+    "generic": "Atorvastatin",
+    "strength": "10 mg",
+    "form": "Tablet",
+    "pack": "10s",
+    "manufacturer": "Beximco Pharmaceuticals",
+    "category": "Cardiac & BP",
+    "mrp_bdt": 120.0,
+    "rx": true,
+    "abx": false,
+    "generics": [
+      "Lipicon 10 mg Tablet (Square)",
+      "Tigrin 10 mg Tablet (Incepta)"
+    ],
+    "aliases": [
+      "atova",
+      "lipicon",
+      "atorvastatin",
+      "কোলেস্টেরল"
+    ]
+  },
+  {
+    "id": "rosuvastatin-10",
+    "brand": "Rosuva",
+    "generic": "Rosuvastatin",
+    "strength": "10 mg",
+    "form": "Tablet",
+    "pack": "10s",
+    "manufacturer": "Square Pharmaceuticals",
+    "category": "Cardiac & BP",
+    "mrp_bdt": 220.0,
+    "rx": true,
+    "abx": false,
+    "generics": [
+      "Rovast 10 mg Tablet (Incepta)",
+      "Rosutin 10 mg Tablet (Renata)"
+    ],
+    "aliases": [
+      "rosuva",
+      "rosuvastatin"
+    ]
+  },
+  {
+    "id": "ecosprin-75",
+    "brand": "Ecosprin",
+    "generic": "Aspirin (Enteric Coated)",
+    "strength": "75 mg",
+    "form": "Tablet",
+    "pack": "10s",
+    "manufacturer": "Acme Laboratories",
+    "category": "Cardiac & BP",
+    "mrp_bdt": 10.0,
+    "rx": true,
+    "abx": false,
+    "generics": [
+      "Carva 75 mg Tablet (Square)",
+      "Disprin CV 75 mg Tablet"
+    ],
+    "aliases": [
+      "ecosprin",
+      "aspirin 75",
+      "ইকোস্প্রিন"
+    ]
+  },
+  {
+    "id": "calbo-d",
+    "brand": "Calbo-D",
+    "generic": "Calcium Carbonate + Vitamin D3",
+    "strength": "500 mg + 200 IU",
+    "form": "Tablet",
+    "pack": "15s",
+    "manufacturer": "Square Pharmaceuticals",
+    "category": "Maternal & Vitamins",
+    "mrp_bdt": 120.0,
+    "rx": false,
+    "abx": false,
+    "generics": [
+      "Coralcal-D Tablet (Radiant)",
+      "Ostocal-D Tablet (Eskayef)"
+    ],
+    "aliases": [
+      "calbo d",
+      "calcium",
+      "ক্যালবো ডি"
+    ]
+  },
+  {
+    "id": "iron-folic",
+    "brand": "Irofol / Fefol-CI",
+    "generic": "Ferrous Sulfate + Folic Acid",
+    "strength": "150 mg + 0.5 mg",
+    "form": "Capsule",
+    "pack": "10s",
+    "manufacturer": "Square Pharmaceuticals",
+    "category": "Maternal & Vitamins",
+    "mrp_bdt": 35.0,
+    "rx": false,
+    "abx": false,
+    "generics": [
+      "Zif-CI Capsule (Eskayef)",
+      "Gynofol Capsule (Incepta)"
+    ],
+    "aliases": [
+      "iron",
+      "folic acid",
+      "fefol",
+      "আয়রন"
+    ]
+  },
+  {
+    "id": "neuro-b",
+    "brand": "Neuro-B",
+    "generic": "Vitamin B1 + B6 + B12",
+    "strength": "100+200+0.2 mg",
+    "form": "Tablet",
+    "pack": "10s",
+    "manufacturer": "Square Pharmaceuticals",
+    "category": "Maternal & Vitamins",
+    "mrp_bdt": 100.0,
+    "rx": false,
+    "abx": false,
+    "generics": [
+      "Neubion Tablet (Beximco)",
+      "Solbion Tablet (Incepta)"
+    ],
+    "aliases": [
+      "neuro b",
+      "vitamin b",
+      "নিউরো বি"
+    ]
+  },
+  {
+    "id": "ceevit-250",
+    "brand": "Ceevit",
+    "generic": "Ascorbic Acid (Vitamin C)",
+    "strength": "250 mg",
+    "form": "Chewable Tablet",
+    "pack": "10s",
+    "manufacturer": "Square Pharmaceuticals",
+    "category": "Maternal & Vitamins",
+    "mrp_bdt": 20.0,
+    "rx": false,
+    "abx": false,
+    "generics": [
+      "Vascovit 250 mg Tablet (Beximco)",
+      "C-Vit 250 mg Tablet (Acme)"
+    ],
+    "aliases": [
+      "ceevit",
+      "vitamin c",
+      "সিভিট"
+    ]
+  },
+  {
+    "id": "d-rise-20000",
+    "brand": "D-Rise",
+    "generic": "Cholecalciferol (Vitamin D3)",
+    "strength": "20,000 IU",
+    "form": "Capsule",
+    "pack": "10s",
+    "manufacturer": "Beximco Pharmaceuticals",
+    "category": "Maternal & Vitamins",
+    "mrp_bdt": 200.0,
+    "rx": false,
+    "abx": false,
+    "generics": [
+      "D-Balance 20000 IU Capsule (Square)",
+      "Osteo-D 20000 IU Capsule (Incepta)"
+    ],
+    "aliases": [
+      "d-rise",
+      "vitamin d3",
+      "ভিটামিন ডি"
+    ]
+  },
+  {
+    "id": "thyrox-50",
+    "brand": "Thyrox",
+    "generic": "Levothyroxine Sodium",
+    "strength": "50 mcg",
+    "form": "Tablet",
+    "pack": "30s",
+    "manufacturer": "Renata Limited",
+    "category": "Maternal & Vitamins",
+    "mrp_bdt": 60.0,
+    "rx": true,
+    "abx": false,
+    "generics": [
+      "Thyrolar 50 mcg Tablet (Square)",
+      "Levoxin 50 mcg Tablet (Incepta)"
+    ],
+    "aliases": [
+      "thyrox",
+      "thyroid",
+      "levothyroxine",
+      "থাইরক্স"
+    ]
+  }
+]
