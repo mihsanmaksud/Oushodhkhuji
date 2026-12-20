@@ -1,20 +1,101 @@
-# OushodhKhuji — Round 1 Static Frontend Mockup (Aethermind 2026)
+# OushodhKhuji — Aethermind 2026
 
-Human-verified rural medicine & diagnostic availability network across Bangladesh (Medical & Healthcare Track • UN SDG Target 3.8).
+An AI-assisted medicine discovery, stock verification
+and reservation platform designed for Bangladesh.
 
-## Pre-December 11 Code Lock Compliance
-This repository contains **strictly static frontend mockup code** (`index.html` + `vercel.json`) with **zero backend logic, zero database schemas, zero API integrations, and zero AI/ML code**, in full compliance with the Aethermind 2026 Round 1 submission rules.
+Medical & Healthcare Track | UN SDG Target 3.8
 
-## Deploy to Vercel
-1. Push this folder to your public GitHub repository.
-2. Import the repo in [Vercel](https://vercel.com) — no build command or framework preset required (`Other` / static HTML).
-3. Click **Deploy**.
+## Live Application
 
-## Tools and AI use
+- Website: https://oushodhkhuji.vercel.app/
+- Working prototype: https://oushodhkhuji.vercel.app/live.html
+- Backend API: https://oushodhkhuji-api.onrender.com
+- API documentation: https://oushodhkhuji-api.onrender.com/docs
 
-- The mockup HTML/CSS/JS was drafted with help from Claude (Anthropic) and edited by the team.
-- No outside APIs or libraries are used.
+## Implemented Features
+
+### Customer
+- Medicine search using English and Bangla aliases
+- Location-based pharmacy discovery
+- Interactive pharmacy map
+- Stock availability tracking
+- Medicine stock requests
+- 15-minute reservation workflow
+- Gemini-powered catalogue assistant
+
+### Pharmacy
+- Inventory management
+- Reservation confirmation
+- Pickup code verification
+- Demand-based restock alerts
+- Trending medicine analytics
+
+### Auditor
+- Stock dispute management
+- Stock verification workflow
+- Audit activity records
+- Simulated auditor applications and payouts
+
+## Technology Stack
+
+- Frontend: HTML, CSS, JavaScript
+- Backend: Python, FastAPI and Uvicorn
+- Database: Firebase Cloud Firestore
+- AI: Google Gemini
+- Maps: Leaflet and OpenStreetMap
+- Frontend hosting: Vercel
+- Backend hosting: Render
+- Version control: GitHub
+
+## Dataset
+
+The prototype contains:
+- 50 sample medicine SKUs
+- 10 fictional pharmacy locations
+- 500 initial inventory records
+
+All pharmacy identities, availability records,
+reservations and transactions are demonstration data.
+
+The prototype does not provide medical advice,
+prescriptions, actual medicine sales or verified
+real-world pharmacy availability.
+
+## Repository Structure
+
+- index.html: Original frontend mockup and live link
+- live.html: Backend-connected application
+- backend/: FastAPI backend and dataset
+- ai_service/: Experimental medicine-matching module
+- LICENSE: MIT licence
+
+## AI Usage Disclosure
+
+- Claude (Anthropic): Assistance with drafting the
+  original frontend mockup.
+- ChatGPT (OpenAI): Assistance with backend development,
+  frontend integration, deployment, debugging and
+  technical documentation.
+- Google Gemini: Runtime AI assistant for the
+  demonstration medicine catalogue.
+
+## Development History
+
+The original Round 1 static frontend is preserved
+separately from the backend-connected application.
+
+Functional backend, database and AI integration were
+developed during the competition build phase.
+
+Development history is available through GitHub commits.
+
+## Security
+
+The demonstration uses access-controlled sessions.
+API keys and Firebase credentials are stored in
+server-side environment variables and must not be
+committed to the public repository.
 
 ## Licence
 
-MIT. See `LICENSE`.
+MIT. See LICENSE.
