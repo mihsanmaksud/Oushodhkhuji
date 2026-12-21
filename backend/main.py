@@ -953,6 +953,162 @@ def khuji_ai_shopping_assistant(payload: ChatRequest):
             pass
     return {"reply": reply, "guardrail": "deterministic_fallback", "route_guide": route, "demo_only": True}
 
+# ---------------------------------------------------------------------------
+# Optional post-build AI assistance: support routing + seller insight ordering.
+# Existing stock search, reservations, and seller demand scoring stay unchanged.
+# ---------------------------------------------------------------------------
+class HelpRequest(BaseModel):
+    message: str = Field(..., min_length=1, max_length=280)
+    lang: Literal["en", "bn"] = "en"
+    smart_help: bool = False
+
+# Facts are written and controlled by the application, not by the language model.
+HELP_TOPICS = {
+    "voice": ("Choose বাংলা or English next to the medicine search, tap Voice search, allow your microphone and say only the sample product name. No Gemini call is used for normal search.",
+              "সার্চের পাশে বাংলা বা English বেছে Voice search চাপুন। মাইক্রোফোনের অনুমতি দিয়ে শুধু নমুনা পণ্যের নাম বলুন। সাধারণ সার্চে Gemini ব্যবহার হয় না।",
+              "search"),
+    "search": ("Enter the exact sample product name or SKU in Find medicines. If several results appear, select the intended strength and dosage form. Normal search uses the database, not Gemini.",
+               "Find medicines-এ সঠিক নমুনা পণ্যের নাম বা SKU লিখুন। একাধিক ফলাফল এলে সঠিক শক্তি ও ধরন বেছে নিন। সাধারণ সার্চ ডেটাবেস ব্যবহার করে।",
+               "search"),
+    "reservation": ("Find a confirmed sample stock result and select Request 15-min hold. The seller confirms or rejects it. This is a fictional demo hold, not a real medicine purchase.",
+                    "নিশ্চিত নমুনা স্টক থেকে Request 15-min hold চাপুন। বিক্রেতা অনুরোধ নিশ্চিত বা বাতিল করতে পারবেন। এটি বাস্তব কেনাকাটা নয়।",
+                    "search"),
+    "request": ("Open Request medicine stock, choose the sample product, quantity, urgency and area, then submit. This updates the demo demand score; it does not notify a real pharmacy.",
+                "Request medicine stock-এ নমুনা পণ্য, পরিমাণ, জরুরিতা ও এলাকা বেছে জমা দিন। এটি ডেমো চাহিদা স্কোর আপডেট করে, বাস্তব ফার্মেসিতে বার্তা পাঠায় না।",
+                "request"),
+    "pickup": ("After the seller confirms, refresh My reservations. A sample pickup code appears there; the seller uses it to complete the demo hold. Do not share actual personal information.",
+               "বিক্রেতা নিশ্চিত করলে My reservations রিফ্রেশ করুন। সেখানে নমুনা পিকআপ কোড দেখা যাবে; বিক্রেতা সেটি দিয়ে ডেমো হোল্ড সম্পন্ন করবেন।",
+               "reservations"),
+    "status": ("Green means Confirmed In Stock, orange means Unconfirmed and red means Out of Stock. These are fictional inventory records, not real stock or pharmacy verification.",
+               "সবুজ মানে নিশ্চিত স্টক, কমলা মানে অনিশ্চিত এবং লাল মানে স্টক নেই। সব তথ্য কাল্পনিক ডেমো রেকর্ড।",
+               "search"),
+    "report": ("Select Report wrong stock beside a sample result. Repeated reports contribute to the demo auditor dispute workflow.",
+               "নমুনা ফলাফলের পাশে Report wrong stock চাপুন। একাধিক রিপোর্ট ডেমো অডিটরের পর্যালোচনায় যায়।",
+               "search"),
+    "map": ("Use the pharmacy map and Map button on an individual result. My location updates distance locally in the browser. These are illustrative locations; do not navigate to them for real stock.",
+            "নমুনা ফলাফলের Map বাটন ব্যবহার করুন। My location ব্রাউজারে স্থানীয়ভাবে দূরত্ব হালনাগাদ করে। এগুলো বাস্তব ফার্মেসির অবস্থান নয়।",
+            "map"),
+    "privacy": ("The competition prototype uses sample data. Do not enter names, phone numbers, prescriptions, medical histories or other personal information. The demo key must be kept private.",
+                "প্রতিযোগিতার প্রোটোটাইপে নমুনা তথ্য ব্যবহৃত হয়। নাম, ফোন, প্রেসক্রিপশন বা ব্যক্তিগত তথ্য লিখবেন না। ডেমো কী গোপন রাখুন।",
+                None),
+}
+HELP_WORDS = {
+    "voice": ("voice","microphone","speak","speech","mic","ভয়েস","ভয়েস","মাইক্রোফোন","বলতে"),
+    "search": ("search","find","catalogue","catalog","খুঁজ","সার্চ","ক্যাটালগ"),
+    "reservation": ("reserve","reservation","hold","book","রিজার্ভ","বুক","হোল্ড"),
+    "request": ("request stock","stock request","unavailable","request","restock","স্টক অনুরোধ","অনুরোধ","পাওয়া যায় না","পাওয়া যায় না"),
+    "pickup": ("pickup","pick up","code","collect","পিকআপ","কোড","সংগ্রহ"),
+    "status": ("confirmed","unconfirmed","out of stock","status","green","orange","red","স্ট্যাটাস","নিশ্চিত","অনিশ্চিত","সবুজ","কমলা","লাল"),
+    "report": ("report","wrong stock","incorrect","complaint","রিপোর্ট","ভুল"),
+    "map": ("map","location","distance","gps","directions","লোকেশন","মানচিত্র","দূরত্ব"),
+    "privacy": ("privacy","personal","data","password","secret","গোপন","ব্যক্তিগত"),
+}
+# Safe keyword evidence only, no original user question or arbitrary text to Gemini.
+# Cache creative routing for repeated safe topic combinations, not chats or personal data.
+_ASSIST_CACHE = {}
+_ASSIST_LOCK = threading.Lock()
+_ASSIST_LAST_CALL = {}
+_ASSIST_BUSY = set()
+def _gemini_choice(prompt, valid, *, cache_key, rate_key, ttl=600):
+    now = utc_now().timestamp()
+    with _ASSIST_LOCK:
+        cached = _ASSIST_CACHE.get(cache_key)
+        if cached and cached[0]>now:
+            return cached[1], "gemini_cached"
+        if rate_key in _ASSIST_BUSY or now-_ASSIST_LAST_CALL.get(rate_key,0)<30:
+            return None,"local_fallback"
+        if not os.getenv("GEMINI_API_KEY") or genai is None:
+            return None,"local_fallback"
+        _ASSIST_BUSY.add(rate_key)
+        _ASSIST_LAST_CALL[rate_key]=now
+    try:
+        result = genai.Client(api_key=os.getenv("GEMINI_API_KEY")).models.generate_content(
+            model=os.getenv("GEMINI_MODEL","gemini-3.1-flash-lite"),contents=prompt)
+        text = (result.text or "").strip().lower()
+        if text in valid:
+            with _ASSIST_LOCK:
+                if len(_ASSIST_CACHE)>=100:
+                    _ASSIST_CACHE.clear()
+                _ASSIST_CACHE[cache_key]=(now+ttl,text)
+            return text,"gemini"
+    except Exception:
+        pass
+    finally:
+        with _ASSIST_LOCK:
+            _ASSIST_BUSY.discard(rate_key)
+    return None,"local_fallback"
+
+@app.post("/api/ai/help")
+def customer_help(payload: HelpRequest):
+    raw=payload.message.strip()
+    msg=re.sub(r"[^\w\u0980-\u09ff]+"," ",raw.lower()).strip()
+    bn=payload.lang=="bn" or bool(re.search(r"[\u0980-\u09ff]",raw))
+    def result(en,bd,source="local_help",topic=None,action=None):
+        return {"reply":bd if bn else en,"source":source,"topic":topic,"action":action,"demo_only":True}
+    clinical = re.search(r"(dose|dosage|side effect|pregnan|diagnos|prescrib|symptom|fever|headache|pain|medicine should|which medicine|what medicine|(?:can|should) i take|treatment|জ্বর|ব্যথা|ডোজ|খাব|চিকিৎসা|গর্ভ|পার্শ্বপ্রতিক্রিয়া)",msg,re.I)
+    if clinical or EMERGENCY_PATTERN.search(raw) or SYMPTOM_RX_PATTERN.search(raw):
+        return result("I can explain how to use this demo, but cannot give medical advice. Talk to a qualified medical professional about health concerns.",
+                      "আমি ডেমো অ্যাপ ব্যবহার সম্পর্কে সাহায্য করি, চিকিৎসা পরামর্শ দিতে পারি না। স্বাস্থ্য সমস্যায় যোগ্য চিকিৎসকের পরামর্শ নিন।","safety")
+    if msg in {"hi","hello","hey","help","হাই","হ্যালো","সালাম","আসসালামু আলাইকুম"}:
+        return result("Hello! Ask about voice search, reservations, stock requests, pickup codes, stock status, reporting or the map.","হ্যালো! ভয়েস সার্চ, রিজার্ভেশন, স্টক অনুরোধ, পিকআপ কোড, স্টক স্ট্যাটাস, রিপোর্ট বা মানচিত্র সম্পর্কে জিজ্ঞাসা করুন।")
+    hits={}
+    for topic,words in HELP_WORDS.items():
+        matching=[w for w in words if (" "+w+" ") in (" "+msg+" ") or (re.search(r"[\u0980-\u09ff]",w) and w in msg)]
+        if matching:hits[topic]=sum(2 if " " in w else 1 for w in matching)
+    if not hits:
+        return result("I can help with the app's features, not general questions. Choose a topic below or rephrase without personal or medical details.",
+                      "আমি অ্যাপের ব্যবহার সম্পর্কে সাহায্য করি। নিচ থেকে বিষয় বেছে নিন বা ব্যক্তিগত ও চিকিৎসা তথ্য ছাড়া প্রশ্ন করুন।")
+    ordered=sorted(hits,key=lambda k:(-hits[k],list(HELP_TOPICS).index(k)))
+    topic=ordered[0]
+    source="local_help"
+    # Common/clear answers never need AI. Only optional ambiguous help requests
+    # use sanitized topic names, not the query itself.
+    if payload.smart_help and len(ordered)>1 and hits[ordered[0]]==hits[ordered[1]]:
+        evidence=", ".join(f"{name}:{hits[name]}" for name in ordered)
+        prompt=("Classify an ambiguous fictional app-support question using safe keyword counts. "
+                "Choose exactly one topic identifier from these options; return only the identifier. "
+                "Options and keyword counts: "+evidence+". Prioritize pickup over reservation when pickup is mentioned, and report over status when reporting is mentioned.")
+        chosen,source=_gemini_choice(prompt,set(ordered),cache_key=("help",tuple(sorted(hits.items()))),rate_key="help")
+        if chosen:topic=chosen
+        else:source="local_help"
+    en,bd,action=HELP_TOPICS[topic]
+    return result(en,bd,source,topic,action)
+
+@app.post("/api/seller/{pharmacy_id}/ai-insights")
+def seller_ai_insights(pharmacy_id:str):
+    if not store.get_doc("pharmacies",pharmacy_id):
+        raise HTTPException(404,"Sample pharmacy not found.")
+    data=get_seller_restock_alerts(pharmacy_id)
+    rows=data.get("ai_restock_alerts",[])
+    alerts=data.get("automated_notifications",[])
+    if not rows:
+        return {"source":"local_fallback","insights":[],"demo_only":True}
+    # Only existing aggregate signals are used. No customer identifiers or raw searches.
+    # Gemini chooses which existing dimension to emphasize. The actual facts and
+    # quantities are rendered from the demand algorithm, not generated by Gemini.
+    top=rows[0]
+    highest_frequency=max(rows,key=lambda r:r["breakdown"]["frequency"])
+    highest_gap=max(rows,key=lambda r:r["breakdown"]["local_stockout_gap"])
+    facts={
+        "priority": {"title":"Highest restock priority","text":f"{top['medicine']} has priority score {top['priority_score']}. The sample algorithm estimates {top['recommended_reorder_packs']} packs for illustrative replenishment."},
+        "frequency": {"title":"Strongest demand signal","text":f"{highest_frequency['medicine']} has the highest frequency/request signal among these results ({highest_frequency['breakdown']['frequency']})."},
+        "gap": {"title":"Largest stockout gap","text":f"{highest_gap['medicine']} has the largest sample network stockout gap ({highest_gap['breakdown']['local_stockout_gap']}/10)."},
+    }
+    if alerts:
+        facts["local"]={"title":"Check your store first","text":f"{len(alerts)} high-demand sample products at this shop have low, missing or unconfirmed stock. Review the existing alerts before ordering."}
+    # Only numeric evidence and valid insight IDs go to the model.
+    snapshot=[{"rank":i+1,"priority":r["priority_score"],"frequency":r["breakdown"]["frequency"],
+               "trend_counter":r["breakdown"]["trend_48h"],"stockout_gap":r["breakdown"]["local_stockout_gap"]} for i,r in enumerate(rows)]
+    evidence=json.dumps({"ranked_sample_signals":snapshot,"local_alert_count":len(alerts)},sort_keys=True)
+    prompt=("Choose the most useful starting insight for a fictional pharmacy stock dashboard. "
+            "No medical advice or order execution. Return exactly one of "+", ".join(facts)+
+            ". Use priority for top score, frequency for demand concentration, gap for network shortages, local for urgent shop-specific alerts. Data: "+evidence)
+    chosen,source=_gemini_choice(prompt,set(facts),cache_key=("seller",pharmacy_id,hashlib.sha256(evidence.encode()).hexdigest()),rate_key="seller:"+pharmacy_id)
+    chosen=chosen or ("local" if alerts else "priority")
+    order=[chosen]+[x for x in facts if x!=chosen]
+    return {"source":source,"insights":[facts[x] for x in order],"demo_only":True,
+            "method":"existing weighted demand algorithm; optional Gemini prioritization of verified sample insights"}
+
 @app.post("/api/cron/expire")
 def run_expiry_sweep() -> Dict[str, Any]:
     stale_count = 0
