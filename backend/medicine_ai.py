@@ -4,6 +4,7 @@ Rule-based (no LLM call): clean the text, build a lookup of every known
 medicine name, then score how similar the query is to each name.
 """
 import re
+from dataclasses import dataclass
 from typing import Any, Dict, List
 
 from rapidfuzz import fuzz, process
@@ -58,3 +59,69 @@ def fuzzy_candidates(query: str, skus: List[Dict[str, Any]], limit: int = 4) -> 
         if len(found) == limit:
             break
     return found
+
+
+# ---------------------------------------------------------------------------
+# Understanding strength and dosage form in a query
+# ---------------------------------------------------------------------------
+
+# Words that only describe a unit ("500 mg"); they carry no medicine-name meaning.
+UNIT_WORDS = {"mg", "mcg", "g", "gm", "ml", "iu"}
+
+# Dosage-form words -> the exact form name used in our dataset.
+FORM_WORDS = {
+    "tablet": "Tablet", "tablets": "Tablet", "tab": "Tablet", "tabs": "Tablet",
+    "ট্যাবলেট": "Tablet", "ট্যাব": "Tablet",
+    "capsule": "Capsule", "capsules": "Capsule", "cap": "Capsule", "caps": "Capsule",
+    "ক্যাপসুল": "Capsule",
+    "syrup": "Syrup", "syp": "Syrup", "সিরাপ": "Syrup",
+    "suspension": "Suspension", "susp": "Suspension",
+    "chewable": "Chewable Tablet",
+    "dispersible": "Dispersible Tablet",
+    "inhaler": "Inhaler",
+    "sachet": "Sachet",
+    "injection": "IV Injection", "inj": "IV Injection",
+    "vial": "Vial (Cold Chain)",
+}
+
+# A number such as 500, 2.5 or 20,000 (a comma must be followed by exactly 3 digits).
+NUMBER = re.compile(r"\d+(?:,\d{3})*(?:\.\d+)?")
+
+
+@dataclass
+class ParsedQuery:
+    name: str           # what is left after removing numbers, units and form words
+    numbers: List[str]  # every number the user typed, e.g. ["500"] or ["120", "5"]
+    forms: List[str]    # dosage forms the user typed, e.g. ["Syrup"]
+
+
+def extract_numbers(text: str) -> List[str]:
+    """Pull every number out of text as a clean string: '20,000 IU' -> ['20000']."""
+    numbers = []
+    for raw in NUMBER.findall(text.translate(BANGLA_TO_ASCII_DIGITS)):
+        value = raw.replace(",", "")
+        if "." in value:
+            value = value.rstrip("0").rstrip(".")  # 5.0 -> 5, 2.50 -> 2.5
+        numbers.append(value)
+    return numbers
+
+
+def parse_query(text: str) -> ParsedQuery:
+    """Split a search into name words, strength numbers and dosage forms."""
+    numbers = extract_numbers(text)
+    without_numbers = NUMBER.sub(" ", text.translate(BANGLA_TO_ASCII_DIGITS).lower())
+    name_words: List[str] = []
+    forms: List[str] = []
+    for word in normalize(without_numbers).split():
+        if word in UNIT_WORDS:
+            continue  # "mg" only describes the number before it
+        if word in FORM_WORDS:
+            if FORM_WORDS[word] not in forms:
+                forms.append(FORM_WORDS[word])
+        else:
+            name_words.append(word)
+    # "chewable tablet" is one form: drop the plain "Tablet" the word "tablet" added.
+    if "Chewable Tablet" in forms or "Dispersible Tablet" in forms:
+        forms = [f for f in forms if f != "Tablet"]
+    return ParsedQuery(" ".join(name_words), numbers, forms)
+
